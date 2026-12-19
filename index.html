@@ -1,0 +1,2598 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>院校详情表（分享版）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --navy:#0a2240; --navy2:#163a63; --navy-deep:#061831;
+    --gold:#a9853f; --gold-soft:#d8c08a; --gold-pale:#f3ecdb;
+    --bg:#f2f3f5; --card:#ffffff; --ink:#17242f; --muted:#5e6b7a;
+    --line:#d9dee6; --chip:#eef0f3; --red:#a93226; --red-bg:#f9ecea;
+    --green:#2e6b4f; --green-bg:#eaf2ec;
+    --coop-bg:#f6efdd; --coop-ink:#7a5c14; --coop-line:#cdb276;
+    --serif:"Noto Serif SC","Songti SC","STSong","SimSun",serif;
+    --sans:"Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#081426; --card:#0d1e35; --ink:#e9edf3; --muted:#9dafc2;
+      --line:#22395a; --chip:#152a46; --red:#e08a7d; --red-bg:#33201d;
+      --green:#7fc49e; --green-bg:#12291e;
+      --coop-bg:#2c2410; --coop-ink:#d8c08a; --coop-line:#7d6830;
+      --gold-pale:#241d0e;
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{transition:none!important} }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:var(--sans);
+    font-size:16px; line-height:1.7;
+    font-variant-numeric:tabular-nums;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,input{font:inherit}
+  button{cursor:pointer}
+  a{color:var(--navy2)}
+  @media (prefers-color-scheme: dark){ a{color:var(--gold-soft)} }
+  :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+  /* ---------- header：正式公函式页眉 ---------- */
+  header.hero{
+    background:var(--navy-deep);
+    color:#eef1f6; padding:52px 20px 34px;
+    border-bottom:4px double var(--gold);
+  }
+  .hero-inner{max-width:1000px;margin:0 auto}
+  .hero .kicker{
+    color:var(--gold-soft);font-size:12.5px;letter-spacing:.5em;margin:0 0 16px;
+    display:flex;align-items:center;gap:16px;
+  }
+  .hero .kicker::after{content:"";flex:0 0 56px;height:1px;background:rgba(216,192,138,.6)}
+  .hero h1{
+    font-family:var(--serif);font-weight:600;letter-spacing:.06em;
+    font-size:34px;font-size:clamp(29px,6vw,44px);line-height:1.3;margin:0 0 18px;
+  }
+  .hero p.sub{
+    margin:0;color:#b7c4d6;font-size:14px;line-height:1.95;text-align:justify;
+  }
+  @media(min-width:880px){
+    .hero p.sub{columns:2;column-gap:44px;column-rule:1px solid rgba(216,192,138,.28)}
+  }
+  .hero-meta{
+    display:flex;flex-wrap:wrap;margin-top:26px;
+    border-top:1px solid rgba(216,192,138,.35);padding-top:16px;
+  }
+  .hero-meta span{
+    color:var(--gold-soft);font-size:13px;letter-spacing:.08em;
+    padding:2px 18px;border-left:1px solid rgba(216,192,138,.35);
+  }
+  .hero-meta span:first-child{padding-left:0;border-left:none}
+  @media(max-width:640px){
+    header.hero{padding:38px 18px 26px}
+    .hero .kicker{margin-bottom:12px}
+    .hero h1{margin-bottom:14px}
+    .hero p.sub{font-size:13px;line-height:1.85}
+    .hero-meta{margin-top:20px;padding-top:14px}
+    .hero-meta span{padding:2px 12px;font-size:12.5px}
+    .hero-meta span:first-child{padding-left:0}
+  }
+
+  main{max-width:1000px;margin:0 auto;padding:34px 16px 56px}
+  section{margin-top:44px}
+  section:first-child{margin-top:4px}
+  h2.sec-title{
+    font-family:var(--serif);font-size:22px;font-weight:600;letter-spacing:.05em;
+    margin:0 0 6px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;
+  }
+  h2.sec-title::after{content:"";flex:1;height:1px;background:var(--line);align-self:center;min-width:40px}
+  h2.sec-title .count{font-family:var(--sans);font-size:13px;font-weight:400;color:var(--muted);letter-spacing:0}
+  .sec-note{margin:0 0 18px;color:var(--muted);font-size:13.5px;line-height:1.8;text-align:justify;max-width:820px}
+
+  /* ---------- reminder ---------- */
+  .remind-list{display:grid;gap:12px}
+  @media(min-width:720px){ .remind-list{grid-template-columns:1fr 1fr} }
+  .remind-card{
+    display:flex;gap:0;align-items:stretch;text-align:left;width:100%;
+    background:var(--card);border:1px solid var(--line);border-radius:3px;
+    padding:0;overflow:hidden;color:var(--ink);
+    min-height:44px;transition:border-color .15s;
+  }
+  .remind-card:hover{border-color:var(--gold)}
+  .date-block{
+    flex:0 0 86px;background:var(--navy);color:#fff;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:14px 4px;border-right:1px solid var(--gold);
+  }
+  .remind-card.urgent .date-block{background:#7c241a}
+  .date-block .d{font-family:var(--serif);font-size:27px;font-weight:600;line-height:1.15}
+  .date-block .m{font-size:11px;color:var(--gold-soft);white-space:nowrap;letter-spacing:.05em;margin-top:3px}
+  .remind-card.urgent .date-block .m{color:#f0c9c2}
+  .remind-body{padding:14px 16px;min-width:0}
+  .remind-body .school{font-family:var(--serif);font-weight:600;font-size:16.5px;letter-spacing:.03em}
+  .remind-body .proj{color:var(--muted);font-size:14px;line-height:1.6;margin-top:2px}
+  .days{font-weight:600;font-size:14px;margin-top:4px;color:var(--navy2)}
+  @media (prefers-color-scheme: dark){ .days{color:var(--gold-soft)} }
+  .days.urgent{color:var(--red)}
+  .days.soon{color:var(--gold)}
+  @media (prefers-color-scheme: dark){ .days.soon{color:var(--gold-soft)} }
+
+  .empty-box{
+    background:var(--card);border:1px solid var(--line);border-radius:3px;
+    padding:24px;text-align:center;color:var(--muted);font-size:15px;
+  }
+
+  /* ---------- controls ---------- */
+  .controls{
+    background:var(--card);border:1px solid var(--line);border-radius:3px;
+    padding:18px;display:grid;gap:14px;
+  }
+  .search-row{display:flex;gap:10px;align-items:center}
+  .search-row input[type="search"]{
+    flex:1;min-width:0;min-height:46px;border:1px solid var(--line);border-radius:2px;
+    padding:10px 14px;background:var(--bg);color:var(--ink);font-size:16px;
+  }
+  .search-row input:focus{outline:1px solid var(--gold);outline-offset:0;border-color:var(--gold)}
+  .filter-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .filter-row .flabel{font-size:13px;color:var(--muted);flex:0 0 42px;letter-spacing:.15em}
+  .seg{display:flex;flex-wrap:wrap;gap:0;border:1px solid var(--line);border-radius:2px;overflow:hidden}
+  .seg button{
+    min-height:42px;padding:8px 20px;border:none;border-right:1px solid var(--line);
+    background:var(--card);color:var(--ink);font-size:14.5px;letter-spacing:.04em;
+    transition:background .15s,color .15s;
+  }
+  .seg button:last-child{border-right:none}
+  .seg button:hover{background:var(--gold-pale)}
+  .seg button[aria-pressed="true"]{
+    background:var(--navy);color:#fff;font-weight:600;
+    box-shadow:inset 0 -3px 0 var(--gold);
+  }
+  @media (prefers-color-scheme: dark){
+    .seg button[aria-pressed="true"]{background:var(--gold);color:#241a02;box-shadow:none}
+  }
+  .past-toggle{
+    min-height:42px;padding:8px 16px;border-radius:2px;font-size:14px;letter-spacing:.04em;
+    border:1px solid var(--line);background:transparent;color:var(--muted);
+  }
+  .past-toggle[aria-pressed="true"]{color:var(--ink);border-color:var(--gold);font-weight:600;background:var(--gold-pale)}
+
+  /* ---------- timeline ---------- */
+  .month-head,.school-group-head,.undated-head{
+    font-family:var(--serif);font-weight:600;font-size:17.5px;letter-spacing:.06em;
+    margin:28px 0 12px;color:var(--navy2);
+    display:flex;align-items:center;gap:14px;
+  }
+  .school-group-head:first-child{margin-top:6px}
+  @media (prefers-color-scheme: dark){
+    .month-head,.school-group-head,.undated-head{color:var(--gold-soft)}
+  }
+  .month-head::before,.school-group-head::before,.undated-head::before{
+    content:"";flex:0 0 7px;height:7px;background:var(--gold);transform:rotate(45deg);
+  }
+  .month-head::after,.school-group-head::after,.undated-head::after{
+    content:"";flex:1;height:1px;background:var(--line);
+  }
+  .school-group-head .count{font-family:var(--sans);font-size:13px;font-weight:400;color:var(--muted);letter-spacing:0}
+  .undated-note{margin:0 0 12px;color:var(--muted);font-size:13.5px}
+  .node-list{display:grid;gap:0;border:1px solid var(--line);border-radius:3px;overflow:hidden;background:var(--card)}
+  .node{
+    display:flex;gap:16px;align-items:center;width:100%;text-align:left;
+    background:var(--card);border:none;border-bottom:1px solid var(--line);
+    border-radius:0;padding:14px 18px;color:var(--ink);min-height:44px;
+    transition:background .15s;
+  }
+  .node:last-child{border-bottom:none}
+  .node:hover{background:var(--gold-pale)}
+  .node.past{opacity:.5}
+  .node-date{flex:0 0 58px;text-align:center;border-right:1px solid var(--line);padding-right:16px}
+  .node-date .d{font-family:var(--serif);font-size:23px;font-weight:600;line-height:1.15;color:var(--navy2)}
+  @media (prefers-color-scheme: dark){ .node-date .d{color:var(--gold-soft)} }
+  .node.urgent .node-date .d{color:var(--red)}
+  .node-date .w{font-size:12px;color:var(--muted);letter-spacing:.1em}
+  .node-main{flex:1;min-width:0}
+  .node-main .school{font-family:var(--serif);font-weight:600;font-size:16px;letter-spacing:.03em}
+  .node-main .proj{font-size:14px;color:var(--muted);line-height:1.6;margin-top:1px}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+  .tag{
+    font-size:12px;border-radius:2px;padding:1px 8px;letter-spacing:.05em;
+    background:var(--chip);color:var(--muted);border:1px solid var(--line);
+  }
+  .tag.kind-deadline{background:var(--red-bg);color:var(--red);border-color:transparent;font-weight:600}
+  .tag.kind-open{background:var(--green-bg);color:var(--green);border-color:transparent;font-weight:600}
+  .coop-tag{
+    display:inline-block;vertical-align:2px;margin-left:10px;
+    font-family:var(--sans);
+    font-size:11.5px;font-weight:600;line-height:1.6;letter-spacing:.14em;white-space:nowrap;
+    color:var(--coop-ink);background:transparent;
+    border:1px solid var(--coop-line);border-radius:2px;padding:0 8px 0 10px;
+  }
+  .remind-body .coop-tag,.node-main .coop-tag{margin-left:8px}
+  .school-card h3 .coop-tag{font-size:11.5px}
+  .detail-head h2 .coop-tag{font-size:12px;padding:1px 10px 1px 12px}
+  .coop-tag.is-coop{background:var(--navy);color:var(--gold-soft);border-color:var(--navy)}
+  @media (prefers-color-scheme: dark){ .coop-tag.is-coop{background:var(--gold);color:#241a02;border-color:var(--gold)} }
+  .node-days{flex:0 0 auto;text-align:right;font-size:12.5px;color:var(--muted);line-height:1.45;letter-spacing:.05em}
+  .node-days b{display:block;font-family:var(--serif);font-size:17px;font-weight:600;color:var(--ink)}
+  .node.urgent .node-days b{color:var(--red)}
+
+  /* ---------- schools ---------- */
+  .school-grid{display:grid;gap:14px}
+  @media(min-width:720px){ .school-grid{grid-template-columns:1fr 1fr} }
+  .school-card{
+    text-align:left;width:100%;background:var(--card);
+    border:1px solid var(--line);border-top:2px solid var(--navy);
+    border-radius:3px;padding:22px;color:var(--ink);
+    min-height:44px;transition:border-color .15s;
+  }
+  .school-card:hover{border-color:var(--line);border-top-color:var(--gold)}
+  .school-card .city{font-size:12.5px;color:var(--gold);letter-spacing:.3em;font-weight:600}
+  .school-card h3{
+    font-family:var(--serif);font-size:21px;font-weight:600;letter-spacing:.04em;margin:6px 0 8px;
+  }
+  .school-card p{margin:0;color:var(--muted);font-size:14px;line-height:1.75;text-align:justify}
+  .school-card .next{margin-top:14px;font-size:14px;border-top:1px solid var(--line);padding-top:12px}
+  .school-card .next b{color:var(--red)}
+  .school-card .src-note{margin-top:14px;font-size:13px;line-height:1.75;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+  .school-card .src-note b{color:var(--ink)}
+  .detail-head .src-note{margin-top:16px;font-size:13.5px;line-height:1.8;color:var(--gold-soft);border-top:1px solid rgba(216,192,138,.4);padding-top:14px;text-align:justify}
+  .school-card .more{margin-top:14px;font-size:14px;font-weight:600;letter-spacing:.1em;color:var(--navy2)}
+  @media (prefers-color-scheme: dark){ .school-card .more{color:var(--gold-soft)} }
+
+  footer{
+    max-width:1000px;margin:0 auto;padding:0 16px 48px;
+    color:var(--muted);font-size:13px;line-height:1.9;text-align:justify;
+  }
+  footer .rule{border-top:3px double var(--gold);margin-bottom:20px}
+
+  /* ---------- detail ---------- */
+  #detail{display:none}
+  body.detail-open #list-view{display:none}
+  body.detail-open #detail{display:block}
+  .back-btn{
+    min-height:44px;padding:9px 22px;border-radius:2px;margin:20px 0 16px;
+    border:1px solid var(--line);background:var(--card);color:var(--ink);
+    font-size:15px;font-weight:600;letter-spacing:.06em;transition:border-color .15s;
+  }
+  .back-btn:hover{border-color:var(--gold)}
+  .detail-head{
+    background:var(--navy-deep);
+    color:#eef1f6;border-radius:3px;padding:36px 30px;
+    border-bottom:4px double var(--gold);
+  }
+  .detail-head .city{color:var(--gold-soft);font-size:12.5px;letter-spacing:.35em;margin:0}
+  .detail-head h2{
+    font-family:var(--serif);font-weight:600;letter-spacing:.05em;
+    font-size:28px;font-size:clamp(24px,5.5vw,34px);margin:10px 0 10px;line-height:1.35;
+  }
+  .detail-head p{margin:0;color:#b7c4d6;font-size:14.5px;line-height:1.85;text-align:justify}
+  .detail-sec{
+    background:var(--card);border:1px solid var(--line);border-radius:3px;
+    padding:26px 30px;margin-top:14px;
+  }
+  @media(max-width:560px){ .detail-sec{padding:22px 18px} .detail-head{padding:28px 20px} }
+  .detail-sec h3{
+    font-family:var(--serif);font-size:18.5px;font-weight:600;letter-spacing:.06em;
+    margin:0 0 16px;padding-bottom:10px;border-bottom:2px solid var(--gold);
+    display:inline-block;
+  }
+  .detail-sec p{margin:0 0 12px;font-size:15px;line-height:1.9;text-align:justify}
+  .detail-sec p:last-child{margin-bottom:0}
+  .detail-sec p b.lead{color:var(--navy2)}
+  @media (prefers-color-scheme: dark){ .detail-sec p b.lead{color:var(--gold-soft)} }
+  .detail-sec ol{margin:0;padding-left:24px;font-size:15px;line-height:1.85}
+  .detail-sec ol li{margin-bottom:8px}
+  .detail-sec ol li:last-child{margin-bottom:0}
+  .src-links{display:grid;gap:0;border:1px solid var(--line);border-radius:3px;overflow:hidden}
+  .src-links a{
+    display:flex;justify-content:space-between;align-items:center;gap:12px;
+    border-bottom:1px solid var(--line);padding:13px 16px;
+    text-decoration:none;font-size:14.5px;min-height:44px;background:var(--card);
+    color:var(--ink);word-break:break-all;transition:background .15s;
+  }
+  .src-links a:last-child{border-bottom:none}
+  .src-links a:hover{background:var(--gold-pale)}
+  .src-links a .arrow{flex:0 0 auto;color:var(--gold);font-weight:600}
+  .src-links .src-kind{font-size:12px;color:var(--muted);display:block;letter-spacing:.05em}
+  .detail-sec p{overflow-wrap:anywhere}
+  .node .node-date .w.undated{font-size:13px;font-weight:600}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <p class="kicker">2027 入学季</p>
+    <h1>院校详情表（分享版）</h1>
+    <p class="sub">合作院校 7 所：上海应用技术大学、上海理工大学、河南大学、重庆轻工职业学院、江西应用科技学院、吉利学院、豫北医学院，排在前面并明确标注「合作院校」；其中上海应用技术大学、上海理工大学、河南大学已按官网简章整理十节全文与招生节点，来源年份与缺口逐项标注；江西应用科技学院已按官网招生简章页公开的《2026年国际留学生招生简章》整理十节全文，语言项目入学前3个月申请；豫北医学院已按官网《2026年国际学生招生简章》（2026年4月25日发布）整理十节全文，2026年申请4月15日至9月30日、报到9月15日至10月15日和11月1日至12月1日，2027年申请时间简章未写、未公开；重庆轻工职业学院、吉利学院官网未找到国际学生招生简章，待学校发布。非合作院校 6 所：浙江科技大学、贵州大学、安徽师范大学、衡阳师范学院、海南大学、江西理工大学，可代申请；其中江西理工大学官网可读的最新带年份简章为2024年英文本科及短期语言生简章，博士招生页未标注年份，2027年简章官网未公开，费用等非官网转述数字标注未经官网证实，点开学校可看专业、费用、奖学金与申请材料全文。招生信息来自学校官网发布的招生简章，来源栏逐条写清简章名称、年份与链接，官网未公开或未经官网证实的口径在卡片与详情中单独标注。</p>
+    <div class="hero-meta">
+      <span id="today-label">今天</span>
+      <span>13 所院校</span>
+      <span>7 所合作院校</span>
+      <span>6 所非合作，可代申请</span>
+      <span>春季 3 月 · 秋季 9 月</span>
+      <span>来源标注简章年份</span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div id="list-view">
+
+    <section aria-labelledby="remind-title">
+      <h2 class="sec-title" id="remind-title">近 30 天提醒 <span class="count" id="remind-count"></span></h2>
+      <p class="sec-note">未来 30 天内要开放、截止或报到的节点，按日期排列；7 天内标红。倒计时按打开页面当天的日期计算。</p>
+      <div class="remind-list" id="remind-list"></div>
+    </section>
+
+    <section aria-labelledby="nodes-title">
+      <h2 class="sec-title" id="nodes-title">全部招生节点</h2>
+      <p class="sec-note">按时间先后排列，点任意一条查看该校完整信息。标「参考窗口 / 常年日期」的为上一季窗口或简章只写月日的常年日期，下一年是否沿用以学校官网新简章为准；已过节点默认隐藏，可打开「显示已过节点」查看。简章只写月份或未公开具体日期的节点列在本节下方。</p>
+      <div class="controls">
+        <div class="search-row">
+          <input type="search" id="search" placeholder="搜索，如：豫北医学院 / 海南大学 / 上海 / 海口" aria-label="按学校搜索" />
+        </div>
+        <div class="filter-row">
+          <span class="flabel">入学季</span>
+          <div class="seg" id="season-seg" role="group" aria-label="按入学季筛选">
+            <button type="button" data-val="all" aria-pressed="true">全部</button>
+            <button type="button" data-val="spring" aria-pressed="false">春季 3 月</button>
+            <button type="button" data-val="autumn" aria-pressed="false">秋季 9 月</button>
+          </div>
+        </div>
+        <div class="filter-row">
+          <span class="flabel">项目</span>
+          <div class="seg" id="type-seg" role="group" aria-label="按项目类型筛选">
+            <button type="button" data-val="all" aria-pressed="true">全部</button>
+            <button type="button" data-val="degree" aria-pressed="false">学历项目</button>
+            <button type="button" data-val="language" aria-pressed="false">语言项目</button>
+          </div>
+          <button type="button" class="past-toggle" id="past-toggle" aria-pressed="false">显示已过节点</button>
+        </div>
+      </div>
+      <div id="node-area"></div>
+      <div id="undated-area"></div>
+    </section>
+
+    <section aria-labelledby="schools-title">
+      <h2 class="sec-title" id="schools-title">院校详情</h2>
+      <p class="sec-note">先列合作院校，再列非合作院校（可代申请），校名后均有标注。合作院校中上海应用技术大学、上海理工大学、河南大学已按官网简章整理；豫北医学院已按官网《2026年国际学生招生简章》整理，2027年申请时间未公开；江西应用科技学院已按官网招生简章页公开的《2026年国际留学生招生简章》整理；重庆轻工职业学院、吉利学院官网未找到国际学生招生简章、待学校发布；非合作院校中江西理工大学排在最后，为官网2024年英文简章及未标注年份博士招生页口径，2027年简章官网未公开，非官网转述数字标注未经官网证实；点开查看基本信息、申请时间、专业与授课语言、费用、奖学金、申请资格、材料、流程、联系方式与简章来源，卡片下方标出来源年份与缺口口径，详情末尾「十、来源」附链接可核对原文。</p>
+      <div id="school-grid"></div>
+    </section>
+
+  </div>
+
+  <noscript>
+    <section>
+      <h2 class="sec-title">浙江科技大学<span class="coop-tag">非合作，可代申请</span> · 关键日期</h2>
+      <p class="sec-note">当前浏览器未启用脚本，倒计时与筛选不可用，以下为静态清单。标「2026 年参考窗口」的为上一季窗口，2027 年以学校官网新简章为准。</p>
+      <div class="empty-box" style="text-align:left">
+        <p style="margin:0 0 8px">2027 年 1 月 8 日：「汉语＋机器人」进修项目报名截止（春季 3 月入学 · 语言项目）</p>
+        <p style="margin:0 0 8px">2027 年 1 月 18 日：浙江省政府奖学金、校优秀新生奖学金参考开放（2026 年参考窗口）</p>
+        <p style="margin:0 0 8px">2027 年 3 月 8 日：春季汉语项目及「汉语＋机器人」项目开学（汉语项目已招满）</p>
+        <p style="margin:0 0 8px">2027 年 3 月 10 日：CSC 高水平研究生项目参考截止（2026 年参考窗口）</p>
+        <p style="margin:0 0 8px">2027 年 5 月 25 日：CSC 丝绸之路项目参考截止（2026 年参考窗口）</p>
+        <p style="margin:0 0 12px">2027 年 5 月 30 日：浙江省政府奖学金、校优秀新生奖学金参考截止（2026 年参考窗口）</p>
+        <p style="margin:12px 0 8px"><b>其他四校近期关键日期</b>（完整十节信息需启用脚本查看）：</p>
+        <p style="margin:0 0 8px">安徽师范大学<span class="coop-tag">非合作，可代申请</span>：2027 年 3 月 20 日“高水平研究生”项目奖学金截止；无 2027 年通用学历简章，汉语进修学费两口径并列，须向校方确认。</p>
+        <p style="margin:0 0 8px">海南大学<span class="coop-tag">非合作，可代申请</span>（2027-2028 学年简章）：2027 年 2 月 28 日 CSC 高水平研究生截止，5 月 1 日海南省政府奖学金截止，6 月 30 日本科及硕士、博士申请截止，7 月 10 日秋季语言项目截止，12 月 31 日春季（2028 年 3 月入学）语言项目截止。</p>
+        <p style="margin:0 0 8px">衡阳师范学院<span class="coop-tag">非合作，可代申请</span>：本科及秋季语言项目常年 5 月 1 日截止（省政府网转载 2026 年指南，官网原文未找到，未经官网证实）。</p>
+        <p style="margin:0 0 8px">贵州大学<span class="coop-tag">非合作，可代申请</span>：2027 年春季汉语进修申请截止 2026 年 12 月 15 日（已截止，官网指南原文），学费 5,000 元/学期、注册费 400 元、保险 400 元/学期，住宿 250–500 元/月/床；中国政府奖学金高水平研究生 2027-2028 学年申请截止 2026 年 12 月 15 日（已过期）。</p>
+        <p style="margin:0 0 8px">江西理工大学<span class="coop-tag">非合作，可代申请</span>：博士春季申请常年11月20日截止、秋季常年6月15日截止（官网博士招生页未标注年份）；本科春季常年12月、秋季常年6月截止，具体日期未公开（官网2024年英文简章）；2027年简章官网未公开，费用等非官网转述数字未经官网证实。</p>
+        <p style="margin:12px 0 8px"><b>合作院校近期关键日期</b>（完整十节信息需启用脚本查看）：</p>
+        <p style="margin:0 0 8px">上海应用技术大学<span class="coop-tag is-coop">合作院校</span>：2027年外国留学生学历生招生指南已发布（官网2026年11月11日），学历申请开放2027年1月1日、截止2027年7月15日，2027年9月入学（具体日期未公开，以录取通知书为准）；上海市外国留学生政府奖学金新生申请2027年1月1日至6月30日。</p>
+        <p style="margin:0 0 8px">上海理工大学<span class="coop-tag is-coop">合作院校</span>：CSC-B高水平研究生2027年3月5日填报截止；SGS A类常年4月30日、B类常年5月31日截止（2026/2027学年参考，2027年日期待确认）；自费生通常6月10日左右截止，2027年确切日期未公开；汉语预科春季学期常年12月30日截止（2月入学，非3月）、秋季学期常年6月15日截止。</p>
+        <p style="margin:0 0 8px">河南大学<span class="coop-tag is-coop">合作院校</span>：中国政府奖学金“高水平研究生”项目2027年1月17日截止；自费本科截止日期未公开（2025-2026学年为2025年6月1日，已过期）。</p>
+        <p style="margin:0 0 8px">豫北医学院<span class="coop-tag is-coop">合作院校</span>（2026年官网简章）：学历项目与秋季语言项目申请2026年4月15日至9月30日（该窗口已关闭），报到注册2026年9月15日至10月15日、11月1日至12月1日，具体以录取通知书为准；春季3月语言项目简章未分春季批次、未公开，2027年申请开放与截止未公开，奖学金申请截止未公开。</p>
+        <p style="margin:0 0 8px">江西应用科技学院<span class="coop-tag is-coop">合作院校</span>：语言项目春季3月、秋季9月入学，入学前3个月申请（春季约12月、秋季约6月，具体日期简章未写明，以学校网上发布的招生信息为准）；学费6000元/年、住宿费1500元/年。来源为官网招生简章页公开的《2026年国际留学生招生简章》.</p>
+        <p style="margin:0 0 12px">重庆轻工职业学院<span class="coop-tag is-coop">合作院校</span>、吉利学院<span class="coop-tag is-coop">合作院校</span>：官网未找到国际学生招生简章，无招生节点，待学校发布。</p>
+        <p style="margin:0">来源：<a href="https://ies.zust.edu.cn/info/1271/4322.htm" target="_blank" rel="noopener">《2027 春季非学历项目招生简章》</a>；<a href="https://ies.zust.edu.cn/info/1271/4477.htm" target="_blank" rel="noopener">《2027 春“汉语＋机器人”进修项目招生指南》</a>；<a href="https://ies.zust.edu.cn/info/1271/4218.htm" target="_blank" rel="noopener">《2026-2027 学年国际学生新生奖学金申请指南》</a>。学历项目 2027 年简章直链未找到，见<a href="https://ies.zust.edu.cn" target="_blank" rel="noopener">国际教育学院网站</a>。</p>
+      </div>
+    </section>
+  </noscript>
+
+  <div id="detail" aria-live="polite">
+    <button type="button" class="back-btn" id="back-btn">← 返回时间表</button>
+    <div id="detail-body"></div>
+    <button type="button" class="back-btn" id="back-btn-2">← 返回时间表</button>
+  </div>
+</main>
+
+<footer>
+  <div class="rule"></div>
+  <p>本表招生信息来自各校官网发布的招生简章（整理日期：2026 年 12 月 19 日），学校详情末尾「十、来源」逐条写清简章名称、年份与链接，可直接核对原文。已知缺口：浙江科技大学学历项目 2027 年简章直链未找到，学历时间与奖学金窗口为 2026 年参考口径；贵州大学 2027 年春季汉语进修申请截止 2026 年 12 月 15 日（已截止）及学费 5,000 元/学期、注册费 400 元、保险 400 元/学期、住宿 250–500 元/月/床已按官网指南附件核实，中国政府奖学金高水平研究生 2027-2028 学年申请截止 2026 年 12 月 15 日（已过期）；安徽师范大学无 2027 年通用学历简章，汉语进修学费两口径并列；衡阳师范学院官网简章原文未找到，为湖南省政府网转载 2026 年指南，未经官网证实；海南大学为 2027-2028 学年简章口径；江西理工大学官网未找到2027年、2026年国际学生招生简章，本科及短期语言生为2024年英文简章口径（春季常年12月、秋季常年6月截止，具体日期未公开），博士为官网招生页口径（未标注年份，春季常年11月20日、秋季常年6月15日截止），硕士与语言项目细目、学费住宿等官网未公开，2025年招生办法转述数字未经官网证实。合作院校中：上海应用技术大学2027年外国留学生学历生招生指南已发布（官网2026年11月11日），学历申请2027年1月1日至7月15日、2027年9月入学（具体日期未公开，以录取通知书为准），上海市外国留学生政府奖学金新生申请2027年1月1日至6月30日，专业、费用等细目仍为2026年指南口径；上海理工大学2027/2028学年SGS简章正文未以文字公开A/B类日期，相关日期为2026/2027学年参考，专业全表为Excel附件、未能逐行列全；河南大学2026-2027学年自费简章为图片/附件、未能逐字核对，相关专业、费用与截止为非官网转述、未经官网证实；豫北医学院为官网《2026年国际学生招生简章》（2026年4月25日发布）口径，2026年申请4月15日至9月30日、报到9月15日至10月15日和11月1日至12月1日，2027年申请时间、春季语言项目与奖学金申请截止简章未写、未公开，专业授课语言简章未标注；江西应用科技学院《2026年国际留学生招生简章》已在官网招生简章页公开，语言项目入学前3个月申请、具体日期简章未写明，简章中英文开学月份不一致（中文写每年9月份，英文写3月和9月）；重庆轻工职业学院、吉利学院官网未找到国际学生招生简章，待学校发布。申请时间、费用与奖学金如有调整，以学校官网最新简章为准。</p>
+</footer>
+
+<script>
+"use strict";
+/* ================= 招生节点 =================
+   date: 节点日期；season: spring 春季3月 / autumn 秋季9月
+   types: degree 学历 / language 语言；kind: open 开放 / deadline 截止 / arrive 报到开学 / submit 提交
+   ref: true 表示上一季参考窗口 */
+var NODES = [
+  {"date": "2027-01-08", "school": "zhejiang", "proj": "「汉语＋机器人」进修项目报名截止", "season": "spring", "types": ["language"], "kind": "deadline"},
+  {"date": "2027-01-18", "school": "zhejiang", "proj": "浙江省政府奖学金、校优秀新生奖学金参考开放（2026 年参考窗口）", "season": "autumn", "types": ["degree"], "kind": "open", "ref": true, "refLabel": "2026 年参考窗口"},
+  {"date": "2027-03-08", "school": "zhejiang", "proj": "春季汉语项目及「汉语＋机器人」项目开学（汉语项目已招满）", "season": "spring", "types": ["language"], "kind": "arrive"},
+  {"date": "2027-03-10", "school": "zhejiang", "proj": "CSC 高水平研究生项目参考截止（2026 年参考窗口）", "season": "autumn", "types": ["degree"], "kind": "deadline", "ref": true, "refLabel": "2026 年参考窗口"},
+  {"date": "2027-05-25", "school": "zhejiang", "proj": "CSC 丝绸之路项目参考截止（2026 年参考窗口）", "season": "autumn", "types": ["degree"], "kind": "deadline", "ref": true, "refLabel": "2026 年参考窗口"},
+  {"date": "2027-05-30", "school": "zhejiang", "proj": "浙江省政府奖学金、校优秀新生奖学金参考截止（2026 年参考窗口）", "season": "autumn", "types": ["degree"], "kind": "deadline", "ref": true, "refLabel": "2026 年参考窗口"},
+  {"date": "2026-12-15", "school": "guizhou", "proj": "2027 年春季汉语进修项目申请截止（已截止）", "season": "spring", "types": ["language"], "kind": "deadline"},
+  {"date": "2026-12-15", "school": "guizhou", "proj": "中国政府奖学金高水平研究生2027-2028学年申请截止（已过期）", "season": "autumn", "types": ["degree"], "kind": "deadline"},
+  {"date": "2025-12-30", "school": "guizhou", "proj": "中国政府奖学金“高水平研究生”2026/2027 学年截止（硕士、博士）", "season": "autumn", "types": ["degree"], "kind": "deadline"},
+  {"date": "2026-03-01", "school": "guizhou", "proj": "国际中文教师奖学金 2026 年申请开放（含 2026 年 9 月入学类别）", "season": "autumn", "types": ["degree", "language"], "kind": "open"},
+  {"date": "2026-03-01", "school": "guizhou", "proj": "国际中文教师奖学金 2026 年申请开放（含 2027 年 3 月入学类别）", "season": "spring", "types": ["degree", "language"], "kind": "open"},
+  {"date": "2026-03-15", "school": "guizhou", "proj": "中国政府奖学金东盟国家项目 2026 年截止（本科、硕士、博士）", "season": "autumn", "types": ["degree"], "kind": "deadline"},
+  {"date": "2026-05-15", "school": "guizhou", "proj": "中国政府奖学金“丝绸之路”项目 2026 年截止（硕士、博士）", "season": "autumn", "types": ["degree"], "kind": "deadline"},
+  {"date": "2026-05-15", "school": "guizhou", "proj": "国际中文教师奖学金 2026 年 9 月入学类别截止", "season": "autumn", "types": ["degree", "language"], "kind": "deadline"},
+  {"date": "2026-06-10", "school": "guizhou", "proj": "本科 CSCA 成绩单提交截止（贵州大学留学生奖学金 2026 年）", "season": "autumn", "types": ["degree"], "kind": "deadline"},
+  {"date": "2026-06-15", "school": "guizhou", "proj": "贵州大学留学生奖学金 2026 年截止（本科、硕士、博士）", "season": "autumn", "types": ["degree"], "kind": "deadline"},
+  {"date": "2026-06-20", "school": "guizhou", "proj": "汉语进修项目 2026 年秋季学期申请截止", "season": "autumn", "types": ["language"], "kind": "deadline"},
+  {"date": "2026-10-31", "school": "guizhou", "proj": "国际中文教师奖学金一学期研修生 2027 年 3 月入学截止", "season": "spring", "types": ["language"], "kind": "deadline"},
+  {"date": "2025-10-31", "school": "anhui", "proj": "学历项目申请开放（2026 年指南通用申请期）", "season": "autumn", "types": ["degree"], "kind": "open"},
+  {"date": "2026-06-20", "school": "anhui", "proj": "学历项目申请截止（2026 年指南通用申请期）", "season": "autumn", "types": ["degree"], "kind": "deadline"},
+  {"date": "2025-10-31", "school": "anhui", "proj": "学历项目申请开放（2026 年指南通用申请期）", "season": "spring", "types": ["degree"], "kind": "open"},
+  {"date": "2026-02-10", "school": "anhui", "proj": "学历项目申请截止（2026 年指南通用申请期）", "season": "spring", "types": ["degree"], "kind": "deadline"},
+  {"date": "2027-03-20", "school": "anhui", "proj": "“高水平研究生”项目奖学金截止（硕士/博士；指南未明写入学季）", "season": "autumn", "types": ["degree"], "kind": "deadline"},
+  {"date": "2026-05-17", "school": "anhui", "proj": "2026/2027 学年“丝绸之路”中国政府奖学金截止（硕士/博士）", "season": "autumn", "types": ["degree"], "kind": "deadline"},
+  {"date": "2027-05-01", "school": "hengyang", "proj": "本科申请截止（常年 5 月 1 日；2026 年指南口径，2027 年是否沿用未公开）", "season": "autumn", "types": ["degree"], "kind": "deadline", "ref": true, "refLabel": "常年日期·未经官网证实"},
+  {"date": "2027-03-01", "school": "hengyang", "proj": "非学历汉语申请开放（常年 3 月 1 日；2026 年指南口径，2027 年是否沿用未公开）", "season": "autumn", "types": ["language"], "kind": "open", "ref": true, "refLabel": "常年日期·未经官网证实"},
+  {"date": "2027-05-01", "school": "hengyang", "proj": "非学历汉语申请截止（常年 5 月 1 日；2026 年指南口径，2027 年是否沿用未公开）", "season": "autumn", "types": ["language"], "kind": "deadline", "ref": true, "refLabel": "常年日期·未经官网证实"},
+  {"date": "2027-10-08", "school": "hengyang", "proj": "非学历汉语申请开放（常年 10 月 8 日；指南原文如此，与下条截止日期矛盾，正确日期未公开，须向学校核实）", "season": "spring", "types": ["language"], "kind": "open", "ref": true, "refLabel": "常年日期·未经官网证实"},
+  {"date": "2027-10-01", "school": "hengyang", "proj": "非学历汉语申请截止（常年 10 月 1 日；指南原文如此，截止早于开放日期，正确日期未公开，须向学校核实）", "season": "spring", "types": ["language"], "kind": "deadline", "ref": true, "refLabel": "常年日期·未经官网证实"},
+  {"date": "2027-02-28", "school": "hainan", "proj": "中国政府奖学金“高水平研究生”项目截止（硕士、博士）", "season": "autumn", "types": ["degree"], "kind": "deadline"},
+  {"date": "2027-05-01", "school": "hainan", "proj": "海南省政府国际学生奖学金截止（本科、硕士、博士）", "season": "autumn", "types": ["degree"], "kind": "deadline"},
+  {"date": "2027-06-30", "school": "hainan", "proj": "本科申请截止", "season": "autumn", "types": ["degree"], "kind": "deadline"},
+  {"date": "2027-06-30", "school": "hainan", "proj": "硕士、博士申请截止", "season": "autumn", "types": ["degree"], "kind": "deadline"},
+  {"date": "2027-06-30", "school": "hainan", "proj": "海南省华文教育奖学金截止（语言进修一学年）", "season": "autumn", "types": ["language"], "kind": "deadline"},
+  {"date": "2027-07-10", "school": "hainan", "proj": "中国语言文化进修申请截止（2027 年 9 月入学）", "season": "autumn", "types": ["language"], "kind": "deadline"},
+  {"date": "2027-12-31", "school": "hainan", "proj": "中国语言文化进修申请截止（2028 年 3 月入学）", "season": "spring", "types": ["language"], "kind": "deadline"},
+  {"date": "2027-01-01", "school": "shanghaiyingyong", "proj": "学历生申请开放（2027年外国留学生学历生招生指南，官网2026年11月11日发布）", "season": "autumn", "types": ["degree"], "kind": "open"},
+  {"date": "2027-07-15", "school": "shanghaiyingyong", "proj": "学历生申请截止（2027年外国留学生学历生招生指南，官网2026年11月11日发布）", "season": "autumn", "types": ["degree"], "kind": "deadline"},
+  {"date": "2027-01-01", "school": "shanghaiyingyong", "proj": "上海市外国留学生政府奖学金新生申请开放", "season": "autumn", "types": ["degree"], "kind": "open"},
+  {"date": "2027-06-30", "school": "shanghaiyingyong", "proj": "上海市外国留学生政府奖学金新生申请截止", "season": "autumn", "types": ["degree"], "kind": "deadline"},
+  {"date": "2027-03-05", "school": "shanghailigong", "proj": "CSC-B高水平研究生项目填报截止（2027/2028学年官网明确；开放日期未公开，2026/2027学年为2025年11月1日开放）", "season": "autumn", "types": ["degree"], "kind": "deadline"},
+  {"date": "2027-01-01", "school": "shanghailigong", "proj": "SGS A类/B类申请开放（常年1月1日；2026/2027学年简章口径，2027/2028学年简章正文未公开文字日期，FAQ另写全额奖2月至4月初，口径不一致）", "season": "autumn", "types": ["degree"], "kind": "open", "ref": true, "refLabel": "常年日期·2026/2027学年参考"},
+  {"date": "2027-04-30", "school": "shanghailigong", "proj": "SGS A类全额奖学金申请截止，硕博（常年4月30日；2026/2027学年简章口径，2027年日期待学校确认）", "season": "autumn", "types": ["degree"], "kind": "deadline", "ref": true, "refLabel": "常年日期·2026/2027学年参考"},
+  {"date": "2027-05-31", "school": "shanghailigong", "proj": "SGS B类部分奖学金申请截止，本科、硕博（常年5月31日；2026/2027学年简章口径，2027年日期待学校确认）", "season": "autumn", "types": ["degree"], "kind": "deadline", "ref": true, "refLabel": "常年日期·2026/2027学年参考"},
+  {"date": "2027-05-30", "school": "shanghailigong", "proj": "本科CSCA正式成绩单补交截止（常年5月30日；2027/2028学年SGS简章口径，FAQ另写6月10日，口径不一致；CSCSE认证报告原则上同日提交）", "season": "autumn", "types": ["degree"], "kind": "deadline", "ref": true, "refLabel": "常年日期·口径不一致"},
+  {"date": "2027-06-10", "school": "shanghailigong", "proj": "自费生申请截止，通常口径（常年6月10日；官网FAQ称通常1月开放、6月10日左右截止，2026年截止为2026年6月10日，2027年确切日期未公开）", "season": "autumn", "types": ["degree"], "kind": "deadline", "ref": true, "refLabel": "常年日期·通常口径"},
+  {"date": "2027-04-01", "school": "shanghailigong", "proj": "汉语预科秋季学期申请开放（常年4月1日；官网2027 FAQ常年口径）", "season": "autumn", "types": ["language"], "kind": "open", "ref": true, "refLabel": "常年日期"},
+  {"date": "2027-06-15", "school": "shanghailigong", "proj": "汉语预科秋季学期申请截止（常年6月15日；9月入学，学期9月至次年1月）", "season": "autumn", "types": ["language"], "kind": "deadline", "ref": true, "refLabel": "常年日期"},
+  {"date": "2026-10-01", "school": "shanghailigong", "proj": "汉语预科春季学期申请开放（常年10月1日；官网写春季学期2月入学、2月至6月学期，非3月入学）", "season": "spring", "types": ["language"], "kind": "open", "ref": true, "refLabel": "常年日期"},
+  {"date": "2026-12-30", "school": "shanghailigong", "proj": "汉语预科春季学期申请截止（常年12月30日；官网写春季学期2月入学、2月至6月学期，非3月入学）", "season": "spring", "types": ["language"], "kind": "deadline", "ref": true, "refLabel": "常年日期"},
+  {"date": "2027-01-17", "school": "henan", "proj": "中国政府奖学金“高水平研究生”项目申请截止，2027/2028学年硕士、博士（须同时在CSC系统B类，受理机构编码10475，和河南大学国际学生在线服务系统提交；官网简章2027/2028学年）", "season": "autumn", "types": ["degree"], "kind": "deadline"},
+  {"date": "2025-06-01", "school": "henan", "proj": "自费本科申请截止（2025-2026学年参考，已过期；2026-2027学年自费截止日期官网图片表未能逐字核对，未公开，2027-2028学年自费简章官网未找到）", "season": "autumn", "types": ["degree"], "kind": "deadline"},
+  {"date": "2027-09-01", "school": "henan", "proj": "长期语言生秋季班开学（常年9月1日；官网旧版自费生信息页，未标注年份，申请开放、截止、报到日期未公开）", "season": "autumn", "types": ["language"], "kind": "arrive", "ref": true, "refLabel": "常年日期·未标注年份"},
+  {"date": "2026-04-15", "school": "yubei", "proj": "学历项目与秋季语言项目申请开放（2026年官网简章，申请期2026年4月15日至9月30日，该窗口已关闭）", "season": "autumn", "types": ["degree", "language"], "kind": "open"},
+  {"date": "2026-09-15", "school": "yubei", "proj": "报到注册开始（2026年9月15日至10月15日，具体以录取通知书为准）", "season": "autumn", "types": ["degree", "language"], "kind": "arrive"},
+  {"date": "2026-09-30", "school": "yubei", "proj": "学历项目与秋季语言项目申请截止（2026年官网简章，申请期2026年4月15日至9月30日，该窗口已关闭）", "season": "autumn", "types": ["degree", "language"], "kind": "deadline"},
+  {"date": "2026-11-01", "school": "yubei", "proj": "报到注册开始（2026年11月1日至12月1日，具体以录取通知书为准）", "season": "autumn", "types": ["degree", "language"], "kind": "arrive"},
+  {"date": "2027-11-20", "school": "jiangxiligong", "proj": "博士春季学期申请截止（常年11月20日，结果12月公布；官网博士招生页未标注年份，2027年简章官网未公开）", "season": "spring", "types": ["degree"], "kind": "deadline", "ref": true, "refLabel": "常年日期·官网未标注年份"},
+  {"date": "2027-06-15", "school": "jiangxiligong", "proj": "博士秋季学期申请截止（常年6月15日，结果7月公布；官网博士招生页未标注年份，2027年简章官网未公开）", "season": "autumn", "types": ["degree"], "kind": "deadline", "ref": true, "refLabel": "常年日期·官网未标注年份"}
+];
+
+/* 简章只写月份或未公开具体日期的节点 */
+var UNDATED = [
+  {"school": "guizhou", "text": "报到｜学历（2026 年各奖学金项目）：2026 年 8 月底或 9 月初，官网未写具体日，具体以录取通知书为准", "season": "autumn", "types": ["degree"]},
+  {"school": "anhui", "text": "报到｜学历：具体日期未公开，按录取通知指定日期报到，逾期两周未报到且未事先说明视为放弃", "season": "autumn", "types": ["degree"]},
+  {"school": "anhui", "text": "报到｜学历：具体日期未公开，按录取通知指定日期报到，逾期两周未报到且未事先说明视为放弃", "season": "spring", "types": ["degree"]},
+  {"school": "anhui", "text": "申请开放｜语言（汉语进修/CSCA 预科等非学历）：常年 11 月，简章写“一般 11 月至次年 2 月”，具体日期未公开", "season": "spring", "types": ["language"]},
+  {"school": "anhui", "text": "申请截止｜语言（汉语进修/CSCA 预科等非学历）：常年次年 2 月，具体日期未公开", "season": "spring", "types": ["language"]},
+  {"school": "anhui", "text": "报到｜语言（汉语进修/CSCA 预科等非学历）：常年 3 月入学，具体报到日期未公开，以录取通知书所载时间为准", "season": "spring", "types": ["language"]},
+  {"school": "anhui", "text": "申请开放｜语言（汉语进修/CSCA 预科等非学历）：常年 4 月，简章写“一般 4 月至 7 月”，具体日期未公开", "season": "autumn", "types": ["language"]},
+  {"school": "anhui", "text": "申请截止｜语言（汉语进修/CSCA 预科等非学历）：常年 7 月，具体日期未公开", "season": "autumn", "types": ["language"]},
+  {"school": "anhui", "text": "报到｜语言（汉语进修/CSCA 预科等非学历）：常年 9 月入学，具体报到日期未公开，以录取通知书所载时间为准", "season": "autumn", "types": ["language"]},
+  {"school": "anhui", "text": "奖学金遴选｜安徽师范大学国际学生奖学金：常年 6 月初遴选（非申请截止，申请截止日期未公开）", "season": "both", "types": ["degree"]},
+  {"school": "hengyang", "text": "报到｜学历项目和语言项目：均未公开具体日期，以录取通知书所载到校日期为准", "season": "both", "types": ["degree", "language"]},
+  {"school": "hengyang", "text": "奖学金截止｜学校奖学金、湖南省“一带一路”项目省级奖学金、HSK 奖励：均未公开截止日期", "season": "both", "types": ["degree", "language"]},
+  {"school": "hainan", "text": "未公开节点：学历与语言项目申请开放日期未公开；报到具体日期未公开，以录取通知书为准（海南省政府奖学金简章称入学报到一般在 8 至 9 月份）；2027 年 3 月春季语言项目申请截止日期未公开；国际中文教师奖学金、中国政府奖学金国别项目 2027-2028 学年截止日期未公开", "season": "both", "types": ["degree", "language"]},
+  {"school": "shanghaiyingyong", "text": "开学｜学历：2027年9月入学，具体日期未公开，以《录取通知书》为准（2027年外国留学生学历生招生指南，官网2026年11月11日发布）", "season": "autumn", "types": ["degree"]},
+  {"school": "shanghailigong", "text": "开学｜学历：9月入学，具体日期未公开；本科、硕士、博士仅9月入学，无春季入学，报到按录取通知书（2026年硕博报到为9月7日至16日，仅作参考）", "season": "autumn", "types": ["degree"]},
+  {"school": "henan", "text": "开学｜语言：长期语言生春季班3月开学，具体日期未公开，常年（官网旧版自费生信息页写2月底或3月初开学，未标注年份；申请开放、截止、报到日期未公开）", "season": "spring", "types": ["language"]},
+  {"school": "yubei", "text": "申请开放/截止/报到｜语言项目春季3月入学：2026年简章未分春季批次，未公开；2027年申请开放与截止简章未写，未公开", "season": "spring", "types": ["degree", "language"]},
+  {"school": "yubei", "text": "奖学金截止｜河南省政府奖学金与校级奖学金：申请截止简章未写，未公开（2026年官网简章）", "season": "both", "types": ["degree"]},
+  {"school": "jiangxiyingyongkeji", "text": "申请｜语言项目春季3月入学：入学前3个月申请（约12月），具体日期简章未写明，以学校网上发布的招生信息为准；开学每年3月和9月（简章中文写每年9月份、英文写3月和9月，两处不一致），具体时间以录取通知书为准（2026年简章，官网招生简章页已公开）", "season": "spring", "types": ["language"]},
+  {"school": "jiangxiyingyongkeji", "text": "申请｜语言项目秋季9月入学：入学前3个月申请（约6月），具体日期简章未写明，以学校网上发布的招生信息为准；开学每年3月和9月（简章中文写每年9月份、英文写3月和9月，两处不一致），具体时间以录取通知书为准（2026年简章，官网招生简章页已公开）", "season": "autumn", "types": ["language"]},
+  {"school": "jiangxiligong", "text": "申请截止｜学历（本科及短期语言生）：春季学期常年12月，具体日期未公开，结果2月公布（官网2024年英文简章）；报到日期未公开", "season": "spring", "types": ["degree", "language"]},
+  {"school": "jiangxiligong", "text": "申请截止｜学历（本科及短期语言生）：秋季学期常年6月，具体日期未公开，结果7月公布（官网2024年英文简章）；报到日期未公开", "season": "autumn", "types": ["degree", "language"]},
+  {"school": "jiangxiligong", "text": "未公开节点：硕士申请开放、截止与报到未公开；语言项目春季3月、秋季9月申请开放、截止与报到官网未单独公布；奖学金申请截止未公开（国际中文教师奖学金为2023年口径、已过期）", "season": "both", "types": ["degree", "language"]}
+];
+
+/* ================= 学校详情 =================
+   sections 每节: t 标题；p 段落数组（可用 <b class="lead"> 作小标题）；
+   list 编号清单；links 来源链接 */
+
+/* 合作院校：上海应用技术大学、上海理工大学、河南大学、重庆轻工职业学院、吉利学院按《第二批六校-官网简章整理》、豫北医学院按《豫北医学院-2026官网简章整理》原样导入十节；江西应用科技学院按《江西应用科技学院-2026简章整理》（官网招生简章页已公开同一2026简章）原样导入十节，来源年份与缺口标注保留 */
+var SCHOOLS = {
+shanghaiyingyong: {
+  "name": "上海应用技术大学",
+  "city": "上海",
+  "coop": true,
+  "meta": "全日制公立大学、上海市属重点建设高水平应用创新型大学 · 学历项目秋季9月入学（2027年指南）",
+  "intro": "2027年学历生招生指南已发布（官网2026年11月11日），申请2027年1月1日至7月15日、2027年9月入学；44个本科、48个硕士和3个博士专业对国际学生开放（2026年指南口径）；语言项目官网未公开。",
+  "srcNote": "来源：《2027年外国留学生学历生招生指南》（官网2026年11月11日发布），学历申请2027年1月1日至7月15日、2027年9月入学（具体日期未公开，以录取通知书为准）；专业、费用等细目仍按《2026年外国留学生学历生招生指南》整理。上海市外国留学生政府奖学金新生申请2027年1月1日至6月30日。",
+  "sections": [
+    {
+      "t": "一、学校基本信息",
+      "p": [
+        "上海应用技术大学是一所拥有70多年历史的全日制公立大学，上海市属重点建设高水平应用创新型大学，2021年成为博士学位授予单位，获批上海高水平地方高校重点建设单位。学校设有徐汇校区（上海市中心，毗邻漕河泾高科技园区）和奉贤校区（奉贤海湾区域），两校区总占地面积1106870.2平方米。在校生总数超过2万名，专职教师1700余名。学校开设的44个本科专业、48个硕士专业（专硕22个，学硕26个）和3个博士专业均对国际学生开放。自2007年开始招收国际学生，学生来自约60个国家。以上学校与专业规模为2026年外国留学生学历生招生指南口径；2027年外国留学生学历生招生指南已于2026年11月11日在官网发布，申请时间按2027年指南更新（见第二节），专业、费用等细目仍为2026年指南内容，2027年以学校新发布指南为准。"
+      ]
+    },
+    {
+      "t": "二、申请时间",
+      "p": [
+        "<b class=\"lead\">学历项目（秋季9月入学，2027年指南，官网2026年11月11日发布）</b>：申请开放2027年1月1日，申请截止2027年7月15日；入学时间2027年9月，具体日期未公开，以《录取通知书》为准。",
+        "<b class=\"lead\">学历项目春季3月入学</b>：2027年指南未公开，未写春季入学批次。",
+        "<b class=\"lead\">语言项目春季3月入学</b>：官网未公开。2026年学历生指南未收录语言项目，官网未找到近年语言生（汉语进修）招生简章，开放、截止、报到日期均未公开。",
+        "<b class=\"lead\">语言项目秋季9月入学</b>：官网未公开，同上。",
+        "<b class=\"lead\">奖学金申请（上海市外国留学生政府奖学金新生）</b>：申请开放2027年1月1日，申请截止2027年6月30日（官网《上海应用技术大学“上海市外国留学生政府奖学金”评定办法》页面现显示口径）。"
+      ]
+    },
+    {
+      "t": "三、招生专业与项目（专业名称＋授课语言）",
+      "p": [
+        "<b class=\"lead\">授课语言说明</b>：2026年指南未逐专业标注授课语言，未公开英文授课专业名单；申请材料要求提交汉语水平考试（HSK）证书及成绩单，奖学金基本条件要求本科生新HSK四级190分及以上、研究生新HSK五级190分及以上。以下各专业授课语言均按简章原样标注为未公开标注，不推断为英文授课。",
+        "本科（44个专业，学费见第四节，校区为简章标注）：",
+        "<b class=\"lead\">艺术与设计学院（徐汇）</b>：视觉传达设计（国家一流本科专业）—授课语言未公开标注；环境设计—未公开标注；产品设计—未公开标注；绘画—未公开标注。",
+        "<b class=\"lead\">经济与管理学院（徐汇）</b>：信息管理与信息系统（国家一流本科专业）—未公开标注；国际经济与贸易（上海市一流本科专业）—未公开标注；会计学（上海市一流本科专业）—未公开标注；大数据管理与应用—未公开标注。",
+        "<b class=\"lead\">香料香精化妆品学部（奉贤）</b>：香料香精技术与工程（国家一流本科专业）—未公开标注；食品科学与工程（国家一流本科专业）—未公开标注；生物工程—未公开标注；化妆品技术与工程（教育部目录外本科专业）—未公开标注。",
+        "<b class=\"lead\">化工与能源技术学部（奉贤）</b>：化学工程与工艺（国家一流本科专业）—未公开标注；制药工程（国家一流本科专业）—未公开标注；环境工程—未公开标注；应用化学—未公开标注。",
+        "<b class=\"lead\">材料技术学部（奉贤）</b>：材料科学与工程（国家一流本科专业）—未公开标注；复合材料与工程（上海市一流本科专业）—未公开标注；材料物理（国家一流本科专业）—未公开标注。",
+        "<b class=\"lead\">城市建设与生态技术学部（奉贤）</b>：建筑学—未公开标注；土木工程（国家一流本科专业）—未公开标注；安全工程（上海市一流本科专业）—未公开标注；工程管理（上海市一流本科专业）—未公开标注；能源与动力工程—未公开标注；风景园林（上海市一流本科专业）—未公开标注；园艺—未公开标注；生态学—未公开标注。",
+        "<b class=\"lead\">智能技术学部（原轨道交通学院，奉贤）</b>：电气工程及其自动化（上海市一流本科专业）—未公开标注；铁道工程—未公开标注。",
+        "<b class=\"lead\">智能技术学部（原计算机科学与信息工程学院，奉贤）</b>：软件工程（国家一流本科专业）—未公开标注；计算机科学与技术（上海市一流本科专业）—未公开标注；人工智能—未公开标注。",
+        "<b class=\"lead\">智能技术学部（原电气与电子工程学院，奉贤）</b>：机器人工程—未公开标注；电子信息工程—未公开标注；集成电路设计与集成系统—未公开标注。",
+        "<b class=\"lead\">智能技术学部（原机械工程学院，奉贤）</b>：机械设计制造及其自动化（上海市一流本科专业）—未公开标注；过程装备与控制工程（上海市一流本科专业）—未公开标注；智能制造工程（新工科专业）—未公开标注。",
+        "<b class=\"lead\">理学院（奉贤）</b>：数学与应用数学（数理金融、统计与计算科学）—未公开标注；光电信息科学与工程（光电信息检测与器件）—未公开标注。",
+        "<b class=\"lead\">外国语学院（奉贤）</b>：英语—未公开标注。",
+        "<b class=\"lead\">人文学院（奉贤）</b>：劳动与社会保障（上海市一流本科专业）—未公开标注；社会工作—未公开标注；文化产业管理—未公开标注。",
+        "硕士研究生（简章称48个硕士专业，专硕22个、学硕26个；以下按学部逐行列出简章专业名称，同名专业在不同学部重复出现的按简章原样保留，研究方向以简章专业表为准）：",
+        "<b class=\"lead\">艺术与设计学院（徐汇）</b>：设计（专业学位，含视觉传达与交互设计、景观与室内设计、产品与陈设艺术设计、公共艺术设计方向）—授课语言未公开标注。",
+        "<b class=\"lead\">经济与管理学院（徐汇）</b>：管理科学与工程（管理学）；管理科学与工程（工学）；工程管理（专业学位，需2年工作经验）；工业工程与管理（专业学位）—均未公开标注。",
+        "<b class=\"lead\">香料香精化妆品学部（奉贤）</b>：材料与化工（专业学位，不区分研究方向）；生物化工；香料香精技术与工程；轻工技术与工程—均未公开标注。",
+        "<b class=\"lead\">化工与能源技术学部（奉贤）</b>：材料与化工（专业学位，不区分研究方向）；资源与环境（专业学位，不区分研究方向）；化学工程；应用化学；制药工程；工业催化—均未公开标注。",
+        "<b class=\"lead\">材料技术学部（奉贤）</b>：材料与化工（专业学位，不区分研究方向）；材料科学与工程—均未公开标注。",
+        "<b class=\"lead\">城市建设与生态技术学部（奉贤）</b>：土木水利（专业学位）；安全工程（专业学位）；风景园林（专业学位）；农业（专业学位）；生态学—均未公开标注。",
+        "<b class=\"lead\">智能技术学部（原轨道交通学院，奉贤）</b>：交通运输（专业学位）；电子信息（专业学位，轨交智能控制与检测技术方向）；车辆工程；低空安全保障技术；低空运载器系统工程—均未公开标注。",
+        "<b class=\"lead\">智能技术学部（原计算机科学与信息工程学院，奉贤）</b>：计算机技术（专业学位）；人工智能（专业学位）；网络与信息安全（专业学位）；控制工程（专业学位）；智能科学与技术；集成电路工程（专业学位）—均未公开标注。",
+        "<b class=\"lead\">智能技术学部（原电气与电子工程学院，奉贤）</b>：控制科学与工程—未公开标注。",
+        "<b class=\"lead\">智能技术学部（原机械工程学院，奉贤）</b>：机械（专业学位）；机械制造及其自动化；机械电子工程；机械设计及理论—均未公开标注。",
+        "<b class=\"lead\">理学院（奉贤）</b>：光电信息工程（专业学位）；数学；材料科学与工程；控制科学与工程；智能科学与技术—均未公开标注。",
+        "<b class=\"lead\">人文学院（奉贤）</b>：社会工作（专业学位）；公共管理（专业学位）—均未公开标注。",
+        "<b class=\"lead\">外国语学院（奉贤）</b>：英语笔译—未公开标注。",
+        "<b class=\"lead\">马克思主义学院（奉贤）</b>：马克思主义理论—未公开标注。",
+        "博士研究生（3个博士专业，均为化学工程与技术，奉贤）：",
+        "<b class=\"lead\">香料香精化妆品学部</b>：化学工程与技术（香料化学与香料产品工程方向）—授课语言未公开标注。",
+        "<b class=\"lead\">化工与能源技术学部</b>：化学工程与技术（药物化学工艺、能源与环境化学工程方向）—未公开标注。",
+        "<b class=\"lead\">材料技术学部</b>：化学工程与技术（材料化学工程方向）—未公开标注。",
+        "语言项目（汉语进修/非学历）：2026年学历生指南未收录，官网未找到近年语言生招生简章，项目名称、授课语言、学制、春季3月与秋季9月批次均未公开。官网旧版国际学生招生简章曾列Chinese Language Program，但年份久远，不作为现行口径使用。"
+      ]
+    },
+    {
+      "t": "四、费用",
+      "p": [
+        "<b class=\"lead\">学费（人民币，2026年指南）</b>：本科按专业分三档，每年18000元（信息管理与信息系统、国际经济与贸易、会计学、大数据管理与应用、英语、劳动与社会保障、社会工作、文化产业管理）、20000元（香料香精技术与工程、食品科学与工程、生物工程、化妆品技术与工程、化学工程与工艺、制药工程、环境工程、应用化学、材料科学与工程、复合材料与工程、材料物理、建筑学、土木工程、安全工程、工程管理、能源与动力工程、风景园林、园艺、生态学、电气工程及其自动化、铁道工程、软件工程、计算机科学与技术、人工智能、机器人工程、电子信息工程、集成电路设计与集成系统、机械设计制造及其自动化、过程装备与控制工程、智能制造工程、数学与应用数学、光电信息科学与工程）、22000元（视觉传达设计、环境设计、产品设计、绘画）；硕士研究生所有专业每年25000元；博士研究生每年33000元。",
+        "<b class=\"lead\">住宿费（人民币）</b>：奉贤校区双人间6000元/学年，具体住宿安排以学校最终通知为准，可能住在校外公寓；徐汇校区双人间6000元/学年（两张床、一个独立卫生间、一台空调）。",
+        "<b class=\"lead\">申请费</b>：2026年指南未公开。",
+        "<b class=\"lead\">综合医疗保险费</b>：指南奖学金标准表中列800元/人/年，自费生保险、体检、签证等费用指南未公开。",
+        "<b class=\"lead\">语言项目费用</b>：未公开。"
+      ]
+    },
+    {
+      "t": "五、奖学金",
+      "p": [
+        "<b class=\"lead\">新生可申请两类奖学金</b>：（一）上海市外国留学生政府奖学金，申请及评定办法见官网《上海应用技术大学“上海市外国留学生政府奖学金”评定办法》；（二）上海应用技术大学校内奖学金，具体等级由学校根据申请材料评定，校内奖学金新生申请人从上海市政府奖学金申请人中评定产生，无需单独申请。",
+        "<b class=\"lead\">上海市外国留学生政府奖学金分为A类和B类</b>：A类资助学费、住宿费、生活费、综合医疗保险费；B类资助学费、综合医疗保险费。新生一般只提供B类奖学金。",
+        "标准（人民币元/人/年，2026年指南表）：本科一类（经济学、法学、文学、管理学）A奖合计52800元（学费18000、住宿费4800、生活费30000、综合医疗保险800），B奖合计18800元（学费18000、综合医疗保险800）；本科二类（理学、工学、农学）A奖合计54800元（学费20000、住宿费4800、生活费30000、保险800），B奖合计20800元（学费20000、保险800）；本科三类（艺术学）A奖合计56800元（学费22000、住宿费4800、生活费30000、保险800），B奖合计22800元（学费22000、保险800）；硕士研究生A奖合计65800元（学费25000、住宿费4800、生活费36000、保险800），B奖合计25800元（学费25000、保险800）；博士研究生A奖合计81800元（学费33000、住宿费6000、生活费42000、保险800），B奖合计33800元（学费33000、保险800）。注：表中本科、硕士A奖住宿费4800元与指南住宿费标准6000元/学年不一致，以学校最终通知为准。",
+        "<b class=\"lead\">申请人学历和年龄要求（指南奖学金部分）</b>：本科须高中毕业，年龄一般不超过25岁；硕士须已获得学士学位，年龄一般不超过35岁；博士须已获得硕士学位，年龄一般不超过40周岁。",
+        "<b class=\"lead\">基本条件（指南）</b>：具有相当于中国高中毕业的学历，各方面表现优秀；本科生汉语水平应达到新HSK四级190分及以上或同等水平，HSKK口试成绩优异者优先考虑；研究生汉语水平应达到新HSK五级190分及以上，HSKK口试成绩优异者优先考虑，或本科专业为汉语授课专业。",
+        "<b class=\"lead\">口径不一致提示</b>：官网《评定办法》（2018年4月4日印发，页面现显示2027年申请期）中新生奖学金条件为A类新HSK五级180分以上、B类新HSK四级210分以上，与2026年指南的基本条件（本科HSK四级190分及以上、研究生HSK五级190分及以上）不一致；该办法还写明根据合作协议招收的留学生不适用于本办法。申请前须向学校确认现行标准。",
+        "<b class=\"lead\">中国政府奖学金（CSC）</b>：2026年指南未提及，未公开。"
+      ]
+    },
+    {
+      "t": "六、申请资格",
+      "p": [
+        "<b class=\"lead\">本科</b>：高中毕业以上学历，具备大学申请资格，身体健康的非中国籍公民。",
+        "<b class=\"lead\">研究生</b>：大学毕业及以上学历，具备研究生申请资格，身体健康的非中国籍公民。",
+        "从中国大陆（内地）、香港、澳门和台湾地区移民外国、作为留学生的申请者，须满足最近4年内实际在国外居住满2年以上，以入境和出境签章为准。",
+        "年龄上限仅在奖学金部分写明（本科一般不超过25岁、硕士一般不超过35岁、博士一般不超过40周岁），招生对象部分未写年龄要求。",
+        "<b class=\"lead\">语言项目申请资格</b>：未公开。"
+      ]
+    },
+    {
+      "t": "七、申请材料",
+      "p": [
+        "1. 本人近期照片一张（与护照照片一致）；",
+        "2. 护照复印件，普通护照个人信息页（有效日期为2026年12月30日以后）；在中国大陆境内的申请人还需提供签证页或居留许可页；",
+        "3. 最高学历证书，应届高中毕业生提交本人所在学校出具的预计毕业证明原件；",
+        "4. 最高学历教育阶段全部课程的成绩单；",
+        "5. 汉语水平考试（HSK）证书及成绩单复印件；",
+        "6. 学习计划；",
+        "7. 经济担保证明；",
+        "8. 无犯罪记录证明；",
+        "9. 外国人体格检查记录表；",
+        "10. 由2名副教授以上专业教师出具的推荐信（研究生申请者必需）；",
+        "11. 其它可证明申请人学习能力和综合素质的文件（如小视频、荣誉证书、简历、发表论文、专利、艺术作品、国外大学本科以上录取通知书等）；",
+        "12. 从中国大陆（内地）及港澳台地区移民外国并加入外国国籍的申请人，需提交入籍证明、最近4年的护照出入境记录复印件或证明最近4年内国外实际居住2年以上的文件；",
+        "13. 非中国大陆及港澳台地区移民的外国籍申请人，如最近4年内有2年以上在中国大陆或港澳台地区生活学习经历，需提交出生即为外国籍公民的证明。",
+        "注：第3、4条材料须为原件或公证件，中、英文以外文本还需提供公证过的翻译件；第12、13条中“最近4年”指2022年6月30日至2026年6月30日；必要时学校会要求补充材料；不论录取与否，材料一律不予退还。"
+      ]
+    },
+    {
+      "t": "八、申请流程",
+      "p": [
+        "1. 登录“上海应用技术大学国际学生服务平台”<a href=\"https://sit.at0086.cn/student\" target=\"_blank\" rel=\"noopener\">https://sit.at0086.cn/student</a> 网上申请，按要求如实填写个人信息并上传相关材料；",
+        "2. 学校根据申请材料及专业志愿综合评定，并视情况面试，择优录取；",
+        "3. 在申请平台查询奖学金结果，或电话、邮件咨询国际交流处；",
+        "4. 按《录取通知书》规定的时间入学报到。",
+        "注：如发现材料造假，将取消录取，并拉入黑名单。纸质材料提交、签证办理等步骤2026年指南正文未公开。"
+      ]
+    },
+    {
+      "t": "九、联系方式",
+      "p": [
+        "上海应用技术大学国际交流处",
+        "<b class=\"lead\">地址</b>：（奉贤校区）中国上海市奉贤区海泉路100号，邮编201418；（徐汇校区）中国上海市徐汇区漕宝路120号，邮编200235",
+        "<b class=\"lead\">联系人</b>：陈老师",
+        "<b class=\"lead\">电话</b>：+86-21-60877296 / 64941159",
+        "<b class=\"lead\">E-mail</b>：international@sit.edu.cn",
+        "<b class=\"lead\">网址</b>：<a href=\"https://inter.sit.edu.cn/lxs/lxszs.htm\" target=\"_blank\" rel=\"noopener\">https://inter.sit.edu.cn/lxs/lxszs.htm</a>",
+        "<b class=\"lead\">国际学生服务平台</b>：<a href=\"https://sit.at0086.cn/student\" target=\"_blank\" rel=\"noopener\">https://sit.at0086.cn/student</a>"
+      ]
+    },
+    {
+      "t": "十、来源",
+      "p": [
+        "2027年外国留学生学历生招生指南（上海应用技术大学官网2026年11月11日发布）：学历申请开放2027年1月1日、申请截止2027年7月15日，2027年9月入学，具体日期未公开，以录取通知书为准。专业、费用等细目仍按2026年指南整理，见下方链接。"
+      ],
+      "links": [
+        {
+          "kind": "招生简章",
+          "label": "2026年外国留学生学历生招生指南（上海应用技术大学国际交流处，2026年，专业、费用等细目口径）",
+          "url": "https://info.sit.edu.cn/virtual_attach_file.vsb?afc=BMNMGRUNUsUmVVLf8L4L8L4LRAVU8-kDMz-sozvYolUYMmC0gihFp2hmCIa0n1hVn1yYLShRoRCaUlnRM4CDoznfL4VfnzCZUmLDUmN8nzAFLmCaLRUZolWFLz9iLzCbgjfNQmOeo4xZ_26KgDTJQty0L4UbL1yPLRNZMm-JqdRnx&e=.pdf&nid=109862&oid=2146979126&tid=3492"
+        },
+        {
+          "kind": "参考资料",
+          "label": "上海应用技术大学“上海市外国留学生政府奖学金”评定办法（2018年4月4日印发，官网页面现显示2027年1月1日至2027年6月30日申请期）",
+          "url": "https://inter.sit.edu.cn/info/1040/5196.htm"
+        }
+      ]
+    }
+  ]
+},
+shanghailigong: {
+  "name": "上海理工大学",
+  "city": "上海",
+  "coop": true,
+  "meta": "公办，上海市属重点应用研究型大学 · 学历项目仅秋季9月招生；汉语预科有春季学期（2月入学）和秋季9月两期",
+  "intro": "2027/2028学年SGS简章与2027专业目录已发布，专业全表为Excel附件；SGS A/B类日期为2026/2027学年参考口径。",
+  "srcNote": "来源：2027/2028学年SGS招生简章、2027专业目录及官网2027 FAQ等（见「十、来源」）；2027/2028学年SGS简章正文未以文字公开A/B类日期，相关日期为2026/2027学年参考，2027年以学校平台为准；自费生确切日期未公开。",
+  "sections": [
+    {
+      "t": "一、学校基本信息",
+      "p": [
+        "上海理工大学（University of Shanghai for Science and Technology，USST），上海市人民政府举办的公办高校，上海市属重点应用研究型大学，以工学为主，工学、理学、经济学、管理学、文学、艺术学、法学等多学科协调发展。办学文脉可追溯至1906年沪江大学和1907年德文医学堂，1996年合并组建上海理工大学。",
+        "<b class=\"lead\">校区</b>：军工路516号校区（主校区，上海市杨浦区军工路516号）、军工路334号校区、军工路1100号校区、复兴路校区（上海市徐汇区复兴中路1195号，中英国际学院所在地）。",
+        "国际学生招生由国际交流处（留学生办公室）负责。学校已接受来自109个国家的国际学历生（本科、硕士、博士）、交流生、进修生和汉语生；为国际学历生提供汉语、全英语、中英、中德双语专业教学，学历生原则上与中国学生同班上课；对学习汉语的国际学生开设大学预科汉语、商务汉语、基础汉语、HSK考试辅导等课程。",
+        "<b class=\"lead\">机构代码（CSC-B填报）</b>：10252。"
+      ]
+    },
+    {
+      "t": "二、申请时间",
+      "p": [
+        "<b class=\"lead\">说明</b>：官网已发布2027/2028学年上海市外国留学生政府奖学金（SGS）招生简章和2027专业目录，但2027/2028学年SGS简章正文未以文字公开A/B类申请起止日期（日期可能在页面图片中，正文未公开）；下述SGS日期为2026/2027学年简章口径，标注为参考，2027年最终日期以学校平台开放时间为准。官网未找到单独的2027年自费生招生简章，自费生窗口以官网2027 Admission Top FAQs所述通常节奏为参考。",
+        "学历项目（秋季9月入学，无春季入学）：",
+        "<b class=\"lead\">- 入学季</b>：每年仅9月秋季入学，本科、硕士、博士均无3月/春季入学（官网2027 FAQ明确）。",
+        "<b class=\"lead\">- 自费生</b>：官网称申请通常1月开放、6月10日左右截止（2026年9月入学截止为2026年6月10日）；2027年自费生确切开放日和截止日官网未公开。",
+        "<b class=\"lead\">- 本科CSCA成绩补交</b>：可先上传CSCA报名证明/预约截图，正式成绩单须在5月30日前补交，否则无法进入复审（2027/2028学年SGS简章口径）。注：官网2027 FAQ另一处写正式CSCA成绩单不晚于6月10日提交，两处口径不一致，以申请系统和留学生办公室通知为准。",
+        "<b class=\"lead\">- 报到日期</b>：2027年秋季报到具体日期未公开，按录取通知书规定日期报到（2026年硕博国际新生报到为2026年9月7日至16日，仅作参考）。",
+        "奖学金项目（秋季9月入学）：",
+        "<b class=\"lead\">- 上海市外国留学生政府奖学金SGS A类（全额，硕博）</b>：2026/2027学年简章写当年1月1日至4月30日；2027/2028学年简章正文未公开文字日期。官网2027 FAQ另一处写SGS全额奖学金申请期为每年2月至4月初，与简章1月1日开放口径不一致。",
+        "<b class=\"lead\">- SGS B类（部分，本科、硕博）</b>：2026/2027学年简章写当年1月1日至5月31日；2027/2028学年简章正文未公开文字日期。",
+        "- 中国政府奖学金CSC-B“高水平研究生项目”（硕博，中文授课）：2027/2028学年须在2027年3月5日前完成在线填报（官网英文页明确）；开放日期2027/2028学年未公开（2026/2027学年为2025年11月1日至2026年3月5日）。预录取材料签发时间2027年未公开（2026/2027学年为综合评审后3月6日至3月11日签发）。",
+        "<b class=\"lead\">- SGS“1+4”预科培养模式（1年预科加4年本科）</b>：申请起止日期官网未公开；本科申请者CSCA正式成绩单补交时间，预科项目材料写4月15日前（与学历项目5月30日口径不同，属该项目单独要求）。",
+        "语言项目春季学期（官网写2月入学，非3月）：",
+        "<b class=\"lead\">- 汉语预科项目春季学期</b>：申请期10月1日至12月30日（常年口径），学期为2月至6月；报到具体日期未公开。",
+        "语言项目秋季9月：",
+        "<b class=\"lead\">- 汉语预科项目秋季学期</b>：申请期4月1日至6月15日（常年口径），9月入学，学期为9月至次年1月；也可按一学年（9月至次年6月）就读；报到具体日期未公开。"
+      ]
+    },
+    {
+      "t": "三、招生专业与项目（专业名称＋授课语言）",
+      "p": [
+        "<b class=\"lead\">重要说明</b>：官网2027年专业全表以Excel附件发布（《2027 自费生+SGS+CSC-A国别 招生专业目录.xls》《2027 CSC-B高水平项目 招生专业目录.xls》，含对应学费清单），附件为表格文件，本次整理无法逐行提取全表名单，下述为官网网页正文可核实的项目与专业，完整逐行名单须打开官网专业目录附件核对，不要以本节代替全表。",
+        "本科（军工路校区，中文授课）：",
+        "- 军工路校区所有本科专业均为中文授课，须提供HSK4级证明；专业名单见官网2027专业目录附件。官网正文可核实的本科专业示例：计算机科学与技术（中文授课，4年）、德语（中文授课，属文科类）。",
+        "<b class=\"lead\">- 停招提示（官网专业目录页2027年备注）</b>：工商管理（中美合作）2025年已停招；信息管理与信息系统2025年已停招；国际经济与贸易2026年停招；广告学2025年已停招；产品设计2026年停招；包装设计2027年停招；动画2028年停招。",
+        "本科（复兴路校区中英国际学院SBC，英文授课，中外合作办学）：",
+        "<b class=\"lead\">- 双学位项目</b>：工商管理（Business Management，上海理工大学与英国布拉德福德大学）、电子信息科学与技术/电气与电子工程方向（Electrical and Electronic Engineering，与利物浦约翰摩尔斯大学）、机械设计制造及其自动化/机械工程方向（Mechanical Engineering，与利物浦约翰摩尔斯大学）。",
+        "<b class=\"lead\">- 单学位项目</b>：同上三个方向（工商管理、电子电气工程、机械工程）。",
+        "- 中英国际学院项目属中外合作办学，不在CSC和SGS奖学金覆盖范围内。",
+        "硕士（中文授课为主）：",
+        "- 硕士专业名单见官网2027专业目录附件；除英文授课学科外，其余学科均中文授课。官网备注：硕士力学2026年已停招；硕士软件工程2025年已停招（注：下述英文授课硕士名单中仍列软件工程，与停招备注口径不一致，申请前须向学校确认）。",
+        "- CSC-B高水平研究生项目仅支持中文授课硕士、博士，专业见《2027 CSC-B高水平项目 招生专业目录》附件；硕士学制3年。",
+        "硕士（英文授课，官网2027 FAQ列明可申SGS，须导师接收函确认英文授课）：",
+        "- 软件工程（Software Engineering，3年，学费35,000元/年）",
+        "- 食品科学与工程（Food Science and Engineering，3年，学费35,000元/年）",
+        "- 生物医学工程（Biomedical Engineering，3年，学费35,000元/年）",
+        "- 动力工程及工程热物理（Power Engineering and Engineering Thermophysics，3年，学费35,000元/年，英文授课须导师同意）",
+        "- 马克思主义理论（Marxist Theory，3年，学费30,000元/年，英文授课须导师同意）",
+        "博士：",
+        "- 博士专业名单见官网2027专业目录附件；官网称硕士、博士共有7个学科/专业可英文授课（以导师接收函为准），其余中文授课；7个英文授课学科的完整名单在官网专业目录页图片中，正文未公开。CSC-B博士学制3年。",
+        "语言项目（非学历，中文授课）：",
+        "- 汉语预科项目（Chinese Language Preparatory Program）：面向计划进入中文授课本科专业的国际学生，非学历全日制语言培训，可按学期或一学年就读，初级到高级分级；自费，不在CSC、SGS奖学金覆盖内。另有商务汉语、基础汉语、HSK考试辅导等课程（官网国际教育介绍口径，具体开班与收费未公开）。",
+        "<b class=\"lead\">- SGS“1+4”模式</b>：第一年在上海市国际学生预科学院（SISP，依托上海师范大学）读汉语预科，之后进入上海理工大学本科4年；申请时须持有有效HSK3级证书。"
+      ]
+    },
+    {
+      "t": "四、费用",
+      "p": [
+        "<b class=\"lead\">报名费</b>：学历生800元人民币，不退费（SGS、CSC-A国别、自费生均按此口径；CSC-B奖学金生免报名费）。付款前须核实所报项目处于有效报考周期，报名费缴纳后不退。官网旧收费页另列进修生、语言生报名费400元，该页未标注年份，语言项目现行报名费未公开，申请前确认。",
+        "学费（自费生，官网口径）：",
+        "<b class=\"lead\">- 本科</b>：官网2027 FAQ写自费本科约30,000元/年；官网收费页（未标注年份）按学科门类列：文科20,500元/年、理科23,000元/年、工科30,000元/年、艺术类38,000元/年。各专业确切学费见官网2027专业目录附件学费清单。",
+        "<b class=\"lead\">- 硕士</b>：英文授课硕士35,000元/年（马克思主义理论30,000元/年，2027 FAQ口径）；官网收费页（未标注年份）列文科24,000元/年、理科30,000元/年、工科35,000元/年。",
+        "<b class=\"lead\">- 博士</b>：官网收费页（未标注年份）列文科30,000元/年、理科35,000元/年、工科40,000元/年；2027年博士各专业确切学费见专业目录附件。",
+        "<b class=\"lead\">- 汉语预科语言项目</b>：约18,000元/年（官网2027 FAQ写约数，以官网为准）。",
+        "<b class=\"lead\">- 中英国际学院英文授课本科项目学费</b>：官网国际招生正文未公开，须查中英国际学院招生页确认，不要引用中介数字。",
+        "住宿费：",
+        "<b class=\"lead\">- 校内国际学生公寓（官网住宿页，未标注年份，按人计）</b>：1号楼双人间共用卫浴35元/人/天、双人间独立卫浴45元/人/天、单人间共用卫浴55元/人/天；2号楼三人间30元/人/天、双人间40元/人/天（均为共用卫浴）。现行价格与房源以学校通知为准。",
+        "<b class=\"lead\">- 自费生住宿</b>：官网2027/2028学年申请页注明自费项目学生校外住宿自行安排，学校不提供校内宿舍；与住宿页公寓价格口径并存，实际安排以录取后通知为准。",
+        "- SGS A类和CSC-B奖学金生免校内住宿费；SGS B类住宿费自理。",
+        "<b class=\"lead\">其他费用（官网收费页，未标注年份，估算口径）</b>：教材费约800元/年；综合医疗保险约600元/年；校外租房约18,000元/12个月；餐费约10,000元/12个月。签证、体检、居留许可等费用简章未公开具体金额。"
+      ]
+    },
+    {
+      "t": "五、奖学金",
+      "p": [
+        "1. 上海市外国留学生政府奖学金（SGS）：",
+        "<b class=\"lead\">- A类全额奖学金</b>：面向申请研究生学历教育的优秀外国留学生，年满18岁；资助学费（教材费自理）、住宿费、综合医疗保险费，按月发放生活费（生活费具体金额简章未公开）。",
+        "<b class=\"lead\">- B类部分奖学金</b>：面向申请研究生或本科生学历教育的优秀外国留学生，年满18岁；资助学费（教材费自理）、综合医疗保险费，其他费用自理。",
+        "- 在学校申请平台一站式填报，无需在“留学上海”网站重复填报；报名费800元不退。",
+        "- 汉语预科不在SGS覆盖内，须自行完成语言达标后再申请；未按要求提供对应授课语言证书者无法进入奖学金评审。",
+        "- 奖学金申请者第一年因个人原因不能入学放弃名额的，不接受第二年重复申请。",
+        "2. 中国政府奖学金CSC-B“高水平研究生项目”（自主招生，中文授课）：",
+        "- 面向全日制硕士、博士研究生；免报名费、学费、校内住宿费，提供生活费和综合医疗保险（生活费金额简章未公开）。",
+        "- 同一招生年度每人仅限提交1份B类申请；不得同时享有中国各级政府和录取院校其他奖学金。",
+        "- 机构代码10252（B类）。",
+        "<b class=\"lead\">3. 中国政府奖学金CSC-A国别项目</b>：经本国派遣部门（使领馆等）申请，学校可提供预录取材料；专业目录与自费生、SGS共用2027年目录附件；申请时间由派遣部门确定，学校官网未公开统一日期。",
+        "<b class=\"lead\">4. SGS“1+4”预科模式奖学金</b>：第一年预科阶段奖学金类别（A类、B类或自费）由上海市国际学生预科学院根据面试结果发布；预科生实行季度评审，不合格者可降级、暂停或取消奖学金资格。"
+      ]
+    },
+    {
+      "t": "六、申请资格",
+      "p": [
+        "- 非中国籍公民，身心健康，无传染病及影响正常学习的身体或精神疾患。",
+        "<b class=\"lead\">- 本科</b>：高中毕业或同等学力，成绩优秀，年龄一般不超过25周岁；须参加CSCA来华留学本科入学学业水平测试（数学、物理、化学、文科中文/STEM中文，按专业对应科目，2至4门），2026年国际招生季起为所有国际本科生强制要求。",
+        "<b class=\"lead\">- 硕士</b>：学士学位或同等学力，成绩优秀，年龄一般不超过35周岁；须先获得导师签字的《导师接收函》。",
+        "<b class=\"lead\">- 博士</b>：硕士学位或同等学力，成绩优秀，年龄一般不超过40周岁；须先获得导师签字的《导师接收函》。",
+        "<b class=\"lead\">- 普通进修生</b>：入学时至少高中毕业，年龄一般不超过45周岁。",
+        "<b class=\"lead\">- 语言要求（中文授课）</b>：HSK4级及以上，总分180分以上；本科申请者HSK4不低于180分，同时HSKK中级原则上不低于60分。简章写的HSK考试时间范围为2024年8月31日至2026年8月31日（2027/2028学年简章沿用此范围，口径疑似未更新，申请前向学校确认有效期）。曾以中文为教学语言获得中国高校学位者可免HSK证明。中文授课本科生毕业前须达到HSK5级，否则不发学位证书。",
+        "<b class=\"lead\">- 语言要求（英文授课）</b>：雅思总分6.0及以上，或托福80分及以上，或前置学校官方盖章全英文授课证明，三选一；英语母语者可免。军工路校区不接受多邻国成绩（中英国际学院项目除外）。英文授课学位生毕业前中文须至少达到HSK3级。",
+        "<b class=\"lead\">- 国籍身份（本科）</b>：持有效外国护照或国籍证明4年以上，且最近4年内在国外实际居住满2年（一年中实际居住满9个月可按1年计，以出入境签章为准）；中国大陆、香港、澳门、台湾居民移民后作为国际学生申请本科的，同样须满足上述条件，并提供入籍证明、原户籍注销证明（如有）、近4年国外实际居住记录。",
+        "- 在其他高校在读本硕博项目且学籍状态为“在读”的国际学生，不可申请本校学历生项目。",
+        "<b class=\"lead\">- SGS“1+4”预科</b>：外国籍，17至23周岁，高中成绩优异，持有HSK3级证书。"
+      ]
+    },
+    {
+      "t": "七、申请材料",
+      "p": [
+        "学历项目（SGS与自费生口径一致，网上提交）：",
+        "1. CSCA成绩单（仅本科申请者；可先交报名证明/预约截图，正式成绩单5月30日前补交）；",
+        "2. 申请表（含心理测试，在线填写，邮箱须准确常用，提交后不可更改）；",
+        "3. 经公证的最高学历证明（非中、英文本附公证译文；在校生交预计毕业证明或在读证明，报到时交毕业证书原件公证件核验；境外本科/硕士学位须附CSCSE中留服认证报告，认证周期约20个工作日，原则上5月30日前提交，最晚放宽到报到日）；",
+        "4. 学习成绩单（非中、英文本附公证译文）；",
+        "5. 学习和研究计划（硕博，中文或英文1000字及以上）；",
+        "6. HSK4级及以上证书复印件（中文授课；英文授课交雅思/托福/全英文授课证明三选一）；",
+        "7. 推荐信（硕博，毕业院校两名教授或副教授，中文或英文，含签名、邮箱、座机、日期）；",
+        "8. 监护人保证书（未满18周岁者；父母不在中国境内须委托境内常住人员为监护人）；",
+        "9. 导师接收函（硕博）；",
+        "10. 有效护照复印件（递交申请之日起6个月内有效）；",
+        "11. 报名费800元支付截图或银行回执；",
+        "12. 有效期内的外国人体检检查记录/血液检查报告单（覆盖丙肝、艾滋、梅毒、乙肝表面抗原四项检测）；",
+        "13. 个人照片（护照格式，彩色，不超200KB，像素大于295×413）；",
+        "14. 个人小视频（自我介绍及来华学习计划，30M至80M，语言按专业授课语言）；",
+        "15. 无犯罪记录证明（过去5至6个月内签发）；",
+        "16. 获奖证书及支撑材料（如有）；艺术类申请者另交作品。",
+        "<b class=\"lead\">CSC-B项目材料</b>：在上述基础上另交《中国政府奖学金申请表》Type-B（campuschina.org在线生成）、护照有效期须晚于2026年9月（2026/2027学年口径，2027年口径未公开）、博士学习计划须中方导师签字；导师接收函为可选支撑材料。",
+        "<b class=\"lead\">语言项目材料</b>：官网正文未公开完整清单，以沪江学院/国际教育学院语言项目页和申请系统要求为准。"
+      ]
+    },
+    {
+      "t": "八、申请流程",
+      "p": [
+        "1. 确定项目与专业，核对专业目录、授课语言和申请周期；",
+        "2. 硕博申请者先联系导师，取得导师签字的《导师接收函》；",
+        "3. 在上海理工大学国际学生申请平台（<a href=\"https://usst.at0086.cn/Student\" target=\"_blank\" rel=\"noopener\">https://usst.at0086.cn/Student</a>）在线填报并上传材料（CSC-B另须在<a href=\"http://www.campuschina.org填报\" target=\"_blank\" rel=\"noopener\">http://www.campuschina.org填报</a>，并将两个平台的申请序列号加护照信息发送至fso@usst.edu.cn）；",
+        "4. 缴纳报名费800元并上传支付凭证（CSC-B免报名费）；",
+        "5. 本科申请者按时补交CSCA正式成绩单，海外学历申请者按时提交CSCSE认证报告；",
+        "6. 学校初审与综合评审（关注平台预留邮箱通知）；",
+        "7. 录取后接收录取通知书、JW201/JW202表等电子证照，办理来华学习签证（学习超过6个月申请X签证）；",
+        "8. 按录取通知书日期报到注册，核验毕业证书原件等材料；",
+        "9. 入境后一周内完成健康检查确认，抵沪30天内办理居留登记/居留许可。"
+      ]
+    },
+    {
+      "t": "九、联系方式",
+      "p": [
+        "国际交流处（留学生办公室）：",
+        "<b class=\"lead\">- 地址</b>：上海市杨浦区军工路580号勤业楼318室，邮编200093",
+        "<b class=\"lead\">- 邮箱</b>：fso@usst.edu.cn",
+        "<b class=\"lead\">- 传真</b>：+86-21-55270783（官网现行联系页只列传真，未列招生电话；官网旧页曾列电话+86-21-55270087、+86-21-55270783，现行有效性未公开，优先用邮箱联系）",
+        "<b class=\"lead\">- 微信信息平台</b>：USST-ISO",
+        "<b class=\"lead\">- 申请平台</b>：<a href=\"https://usst.at0086.cn/Student\" target=\"_blank\" rel=\"noopener\">https://usst.at0086.cn/Student</a>",
+        "<b class=\"lead\">- 中文官网</b>：iso.usst.edu.cn；英文官网：isoe.usst.edu.cn",
+        "<b class=\"lead\">汉语预科项目联系</b>：邮箱scie@usst.edu.cn，电话+86-21-55271930（官网2027 FAQ口径）",
+        "<b class=\"lead\">中英国际学院国际招生</b>：邮箱International@sbc.usst.edu.cn；地址上海市复兴中路1195号"
+      ]
+    },
+    {
+      "t": "十、来源",
+      "p": [
+        "招生简章：",
+        "其他参考资料（官网）："
+      ],
+      "links": [
+        {
+          "kind": "招生简章",
+          "label": "- 2027/2028学年上海市外国留学生政府奖学金招生简章（SGS）",
+          "url": "https://iso.usst.edu.cn/2019/1212/c9507a199636/page.htm"
+        },
+        {
+          "kind": "招生简章",
+          "label": "- 2026/2027学年上海市外国留学生政府奖学金招生简章（SGS）及2026/2027学年自主招生项目中国政府奖学金（CSC-B）“高水平研究生项目”招生简章（同一页面）",
+          "url": "https://iso.usst.edu.cn/9486/list.htm"
+        },
+        {
+          "kind": "招生简章",
+          "label": "- 2027/2028 Academic Year Shanghai Municipal Government Scholarship for International Students（SGS英文版）",
+          "url": "https://isoe.usst.edu.cn/2019/1226/c9764a212606/page.htm"
+        },
+        {
+          "kind": "招生简章",
+          "label": "- 2027/2028 Academic Year Application Duration（含CSC-B 2027年3月5日截止、SGS“1+4”、自费项目说明）",
+          "url": "https://isoe.usst.edu.cn/2019/1226/c9764a317878/page.htm"
+        },
+        {
+          "kind": "招生简章",
+          "label": "- 招生专业目录（2027自费生+SGS+CSC-A国别招生专业目录、2027 CSC-B高水平项目招生专业目录附件及停招备注）",
+          "url": "https://iso.usst.edu.cn/9482/list.htm"
+        },
+        {
+          "kind": "参考资料",
+          "label": "- 2027 Admission Top FAQs（语言预科申请期、学历仅9月入学、英文授课硕士名单与学费）",
+          "url": "https://ieen.usst.edu.cn/2026/1202/c8777a376062/page.htm"
+        },
+        {
+          "kind": "参考资料",
+          "label": "- Major Lists（英文版专业目录与英文授课说明）",
+          "url": "http://isoe.usst.edu.cn/9785/list.htm"
+        },
+        {
+          "kind": "参考资料",
+          "label": "- Application Qualification（申请资格与年龄）",
+          "url": "http://isoe.usst.edu.cn/9783/list.htm"
+        },
+        {
+          "kind": "参考资料",
+          "label": "- Charges for International Students（收费页，未标注年份）",
+          "url": "http://isoe.usst.edu.cn/_t244/2008/0717/c5389a86114/page.htm"
+        },
+        {
+          "kind": "参考资料",
+          "label": "- Housing（国际学生公寓价格，未标注年份）",
+          "url": "https://isoe.usst.edu.cn/9796/list.htm"
+        },
+        {
+          "kind": "参考资料",
+          "label": "- International Education（留学生办公室地址邮箱）",
+          "url": "https://ieen.usst.edu.cn/8832/list.htm"
+        },
+        {
+          "kind": "参考资料",
+          "label": "- 上海理工大学章程（学校性质与校区地址）",
+          "url": "https://www.usst.edu.cn/dxzc/list.htm"
+        }
+      ]
+    }
+  ]
+},
+henan: {
+  "name": "河南大学",
+  "city": "开封（另有郑州龙子湖校区）",
+  "coop": true,
+  "meta": "公办、国家“双一流”建设高校、省部共建综合性大学 · 学历项目秋季9月入学；长期语言生春季、秋季两季开学",
+  "intro": "2027/2028学年中国政府奖学金“高水平研究生”简章已发布，2027年1月17日截止；2027-2028学年自费简章官网未找到。",
+  "srcNote": "来源：2027/2028学年中国政府奖学金“高水平研究生”项目招生简章等（见「十、来源」）；2026-2027学年自费简章为图片/附件，未能逐字核对，相关专业、费用与截止为非官网转述、未经官网证实，已逐项标注。",
+  "sections": [
+    {
+      "t": "一、学校基本信息",
+      "p": [
+        "河南大学始建于1912年，是国家“双一流”建设高校、省部共建综合性大学，拥有郑州龙子湖校区和开封明伦校区（近代建筑群是国家级重点文物保护单位）、金明校区，总占地面积5500余亩。涵盖13大学科门类，设40个学院，开设93个本科专业，拥有47个硕士点、24个博士点和20个博士后流动站；全日制在校生5万余人，教职工4700余人。（2025-2026学年度国际学生本科项目招生简章）",
+        "学校自1985年起开展外国留学生汉语文化教育，国际教育学院负责外国留学生招生、管理与汉语教学。（官网学院简介）",
+        "<b class=\"lead\">说明</b>：截至2026年12月18日核查，官网未找到2027-2028学年自费国际学生招生简章；最新自费简章为《河南大学2026-2027学年国际学生（自费）招生简章》，官网页面正文为图片/附件形式，本次未能逐字读取其专业表、费用表和截止日期，下文涉及该简章的具体数字均单独标注为非官网转述、未经官网证实。2027/2028学年中国政府奖学金“高水平研究生”项目招生简章已在官网发布，可逐字核对。"
+      ]
+    },
+    {
+      "t": "二、申请时间",
+      "p": [
+        "学历项目（秋季9月入学）：",
+        "- 中国政府奖学金“高水平研究生”项目（2027/2028学年，硕士、博士）：申请开放日期未公开；申请截止2027年1月17日，须在该日期之前同时在中国政府奖学金来华留学管理信息系统和河南大学国际学生在线服务系统完成申请；报到日期未公开（简章只写须严格按学校规定时间完成注册报到，未按要求如期报到者奖学金资格不予保留）；录取通知书和JW201表在2027年7月底前通知/转交（英文版简章）。",
+        "<b class=\"lead\">- 自费本科（2025-2026学年参考）</b>：申请截止2025年6月1日；电子录取通知书7月上旬上传申请系统；申请开放日期、报到日期未公开。2026-2027学年自费学历项目截止日期官网图片表未能逐字核对，未公开（非官网转述称2026年5月30日，未经官网证实）。",
+        "- 中国政府奖学金国别及专项奖学金项目（A类）2027/2028学年简章官网已发布，但页面正文未能读取，开放、截止、报到日期未公开。",
+        "语言项目春季3月入学：",
+        "- 长期语言生春季班2月底或3月初开学（官网旧版自费生信息页，未标注年份）；申请开放、申请截止、报到具体日期未公开。",
+        "语言项目秋季9月入学：",
+        "- 长期语言生秋季班9月1日开学（官网旧版自费生信息页，未标注年份）；申请开放、申请截止、报到具体日期未公开。",
+        "- 短期语言项目全年可报名，满10人开班，学习时间2周至6个月（官网旧版自费生信息页，未标注年份）。"
+      ]
+    },
+    {
+      "t": "三、招生专业与项目（专业名称＋授课语言）",
+      "p": [
+        "<b class=\"lead\">本科（2025-2026学年，官网简章）</b>：共有31个本科专业开放招收国际学生，学制一般4年、部分专业5年；除国际学生班外，其余专业均为插班制；授课语言分汉语和英语两类。专业名单在官网简章中为图片表，本次未能逐字核对；以下31个专业名称为非官网转述，未经官网证实，授课语言除英语专业外其余按汉语授课转述，同样未经官网证实：",
+        "汉语国际教育（汉语）、临床医学（汉语）、口腔医学（汉语）、护理学（汉语）、药学（汉语）、电子商务（汉语）、工商管理（汉语）、会计学（汉语）、社会工作（汉语）、劳动与社会保障（汉语）、行政管理（汉语）、哲学（汉语）、软件工程（汉语）、网络工程（汉语）、数据科学与大数据技术（汉语）、城乡规划（汉语）、建筑学（汉语）、历史建筑保护工程（汉语）、人居环境科学与技术（汉语）、旅游管理（汉语）、考古学（汉语）、历史学（汉语）、世界史（汉语）、文物与博物馆学（汉语）、翻译（汉语）、英语（英语）、编辑出版学（汉语）、广告学（汉语）、网络与新媒体（汉语）、新闻学（汉语）、播音与主持艺术（汉语）。",
+        "硕士、博士（2027/2028学年中国政府奖学金“高水平研究生”项目，官网简章）：资助全日制硕士研究生、博士研究生；授课语言一般为汉语，部分专业可提供英语授课，专业目录见简章附件5（英文授课专业）、附件6（中文授课专业）。附件为压缩包且下载需验证码，本次未能读取，专业名单未公开（未能列全，待下载附件核对）。硕士资助期限一般3年，博士一般4年，汉语补习一般1年，原则上不予延长。",
+        "<b class=\"lead\">语言项目（官网旧版自费生信息页，未标注年份）</b>：长期语言项目（汉语语言与文化，春季、秋季两季开学，必修综合汉语、口语、听力、写作、中国文化、视听说等，选修书法、中国画、武术、商务汉语、HSK培训等）；短期语言项目（速成班、旅游文化班、HSK培训、普通汉语班、中国武术班）。一年制预科项目官网简章图片表未能逐字核对，未公开（非官网转述称有一年制预科，未经官网证实）。"
+      ]
+    },
+    {
+      "t": "四、费用",
+      "p": [
+        "2026-2027学年自费费用表在官网简章中为图片，本次未能逐字核对，官网口径未公开。以下为非官网转述，未经官网证实：报名费800元；本科文科16,000元/年、理工农体艺17,600元/年、医学27,000元/年；硕士文科20,000元/年、理工农22,400元/年、医学体育艺术24,800元/年；博士文科22,400元/年、理工农23,200元/年、医学体育艺术25,600元/年；汉语进修5,500元/学期；一年制预科16,000元/年；住宿四人间3,000元/年、双人间6,000元/年、单人间12,000元/年；保险800元/年。",
+        "<b class=\"lead\">官网旧版自费生信息页（未标注年份，仅作参考）</b>：报名及管理费800元；本科文科16,000元/年、理工农17,600元/年、医学体育音乐美术17,600元/年；硕士文科20,000元/年、理工农22,400元/年、医学体育音乐美术24,800元/年；博士文科22,400元/年、理工农23,200元/年、医学体育音乐美术25,600元/年；长期语言生学费11,000元/年，报名费400元、管理费400元；短期语言项目学费1,000元/人/周，报名费400元、管理费400元；住宿单人间40元/天、双人间20元/天、四人间10元/天；体检约350元，居留许可400元，保险400元/学期、800元/年。",
+        "<b class=\"lead\">口径不一致</b>：本科医学类学费，官网旧版信息页为17,600元/年，非官网转述2026-2027简章为27,000元/年，须以2026-2027简章图片表或学校确认为准。",
+        "中国政府奖学金“高水平研究生”项目（2027/2028学年）：免学费、免费校内住宿、生活费、来华留学生综合医疗保险，具体金额见简章附件4，附件未能读取，金额未公开。"
+      ]
+    },
+    {
+      "t": "五、奖学金",
+      "p": [
+        "中国政府奖学金“高水平研究生”项目（2027/2028学年，官网简章）：免缴学费；提供免费校内住宿；提供生活费；提供来华留学生综合医疗保险。资助期限为录取时确定的学习年限，包括专业学习和汉语补习，汉语补习一般1年、硕士一般3年、博士一般4年，原则上不予延长。奖学金生不得同时享受中国各级政府和录取院校设立的其他奖学金（不含一次性奖励金）；已在CSC系统申报其他高校者请勿重复申请河南大学；录取后不得变更专业、学习期限和授课语言；入校后须参加年度评审。未被录取的奖学金申请人如有意愿申报自费项目，优先录取。",
+        "中国政府奖学金国别及专项奖学金项目（A类）2027/2028学年：官网简章已发布，正文未能读取，资助内容、金额、截止日期未公开。",
+        "<b class=\"lead\">“丝绸之路”中国政府奖学金项目2027-2028学年</b>：官网目前发布的是面向各专业学院的项目申报通知（学院申报材料2026年12月30日下午5:30前送交），不是面向学生的招生简章，学生申请时间、专业、金额未公开。",
+        "<b class=\"lead\">河南省政府奖学金、河南大学奖学金、国际中文教师奖学金</b>：官网旧版页面提及学校为上述奖学金接收院校，但2027年金额、名额、截止日期未公开（官网可见的河南省政府奖学金简章为2022年、国际中文教师奖学金程序为2025年，均为往年口径，不作2027年依据）。"
+      ]
+    },
+    {
+      "t": "六、申请资格",
+      "p": [
+        "<b class=\"lead\">本科（2025-2026学年官网简章）</b>：身心健康，持外国有效普通护照的非中国籍公民，年龄原则上不超过25周岁（以入学当年9月1日计），未满18周岁需提供监护证明；高中毕业或具有同等学力。以汉语为教学语言者毕业时汉语能力应达到HSK五级及以上，以英语为教学语言者毕业时至少HSK四级及以上。入学语言门槛、CSCA要求在官网图片表中，未能逐字核对，未公开（非官网转述称汉语授课HSK4级、英语授课雅思6.5或新托福86、本科须提交CSCA成绩，未经官网证实）。",
+        "硕士、博士奖学金（2027/2028学年官网简章）：非中国籍公民，身体健康；硕士须具有学士学位、学习成绩优秀、年龄不超过35周岁；博士须具有硕士及以上学位、年龄不超过40周岁；原则上应为境外学生，也择优推荐应届本科、硕士毕业生。中文授课专业至少HSK5级180分（曾使用中文为教学语言获得中国高校学位者免HSK证明）；英文授课专业须母语或官方语言为英语，非英语母语者雅思6.5或新托福86分以上。",
+        "<b class=\"lead\">自费硕士、博士、语言生资格</b>：2026-2027简章图片表未能逐字核对，未公开。官网旧版自费生信息页（未标注年份，仅作参考）：非学历短期、长期18至60岁；本科30岁以下、高中毕业、HSK4级180分以上及HSKK中级60分以上；硕士40岁以下、学士学位、汉语授课HSK5级180分以上及HSKK中级60分以上、英语授课母语为英语或雅思6.5或新托福86；博士45岁以下、硕士学位、汉语授课HSK6级180分以上及HSKK高级60分以上、英语授课同硕士。旧版年龄、HSK口径与2025-2026本科简章（25周岁）及2027/2028奖学金简章（硕士35周岁、博士40周岁）不一致，以当年简章为准。"
+      ]
+    },
+    {
+      "t": "七、申请材料",
+      "p": [
+        "<b class=\"lead\">本科（2025-2026学年官网简章）</b>：材料清单为图片表，未能逐字核对，未公开；简章注明系统上传材料须清晰、真实、有效，新生入学时提供原件复查，入学后三个月为复查期，材料造假不予注册入学、已收费用不退。",
+        "硕士、博士奖学金（2027/2028学年官网简章）：申请材料清单及具体要求见简章附件1至附件3，附件为压缩包且下载需验证码，本次未能读取，材料清单未公开（待下载附件核对）。",
+        "<b class=\"lead\">官网旧版自费生信息页材料（未标注年份，仅作参考）</b>：非学历生最高学历证书或在读证明、护照复印件、体检表或血液检查报告或公证复印件、无犯罪记录证明；本科生另加学习计划、HSK和HSKK证书；硕士、博士另加成绩单、语言证书、两封副教授以上推荐信。材料非中英文须经公证翻译，材料不退还。"
+      ]
+    },
+    {
+      "t": "八、申请流程",
+      "p": [
+        "本科自费（2025-2026学年官网简章）：",
+        "1. 登录河南大学国际学生入学在线申请系统<a href=\"https://henu.17gz.org/\" target=\"_blank\" rel=\"noopener\">https://henu.17gz.org/</a>，完成注册并填写信息，确保信息准确，定期查看系统和邮箱通知。",
+        "2. 在报名系统提交申请材料。",
+        "3. 学校审核，视情况要求补充材料或笔试、面试，申请人关注系统和邮箱确认测试、面试通知。",
+        "4. 录取后电子录取通知书7月上旬上传申请系统附件栏，电子JW202表按通知指引登录指定网站自行下载，不再邮寄纸质录取通知书及JW201/202表。",
+        "硕士、博士奖学金（2027/2028学年官网简章）：",
+        "1. 2027年1月17日之前同时在中国政府奖学金来华留学管理信息系统<a href=\"https://studyinchina.csc.edu.cn（项目种类B类\" target=\"_blank\" rel=\"noopener\">https://studyinchina.csc.edu.cn（项目种类B类</a>，受理机构编码10475）和河南大学国际学生在线服务系统<a href=\"https://henu.17gz.org注册\" target=\"_blank\" rel=\"noopener\">https://henu.17gz.org注册</a>、填报、上传文件并提交，材料齐全优先进入下一轮审核。",
+        "2. 国际教育学院初审学历背景、语言水平、身份资格、健康状况，并商请教学培养单位复审。",
+        "3. 教学培养单位专家复审成绩、科研能力、语言水平、学术背景、综合素质和发展潜力，择优远程面试或笔试。",
+        "4. 学校向国家留学基金委上报推荐名单。",
+        "5. 国家留学基金委组织专家终审，择优录取。",
+        "6. 国际教育学院通知录取结果，2027年7月底前转交或通知录取通知书和JW201表（英文版简章）。"
+      ]
+    },
+    {
+      "t": "九、联系方式",
+      "p": [
+        "国际教育学院招生管理科",
+        "<b class=\"lead\">电话</b>：+86-371-22868169（2025-2026本科简章、2027/2028奖学金简章）；学院联系电话0371-22868958（官网页脚）",
+        "<b class=\"lead\">邮箱</b>：admissions@henu.edu.cn（邮件主题：系统申请编号+护照姓名+咨询主题）",
+        "<b class=\"lead\">地址</b>：中国河南省开封市顺河区明伦街85号河南大学明伦校区，邮编475001",
+        "<b class=\"lead\">网址</b>：<a href=\"https://dwhy.henu.edu.cn/\" target=\"_blank\" rel=\"noopener\">https://dwhy.henu.edu.cn/</a>",
+        "<b class=\"lead\">在线申请系统</b>：<a href=\"https://henu.17gz.org/\" target=\"_blank\" rel=\"noopener\">https://henu.17gz.org/</a>"
+      ]
+    },
+    {
+      "t": "十、来源",
+      "links": [
+        {
+          "kind": "招生简章",
+          "label": "河南大学2027/2028学年中国政府奖学金“高水平研究生”项目招生简章",
+          "url": "https://dwhy.henu.edu.cn/info/1254/7188.htm"
+        },
+        {
+          "kind": "招生简章",
+          "label": "河南大学2027/2028学年中国政府奖学金国别及专项奖学金项目（A类）招生简章",
+          "url": "https://dwhy.henu.edu.cn/info/1254/7258.htm"
+        },
+        {
+          "kind": "招生简章",
+          "label": "河南大学2026-2027学年国际学生（自费）招生简章",
+          "url": "https://dwhy.henu.edu.cn/info/1254/6218.htm"
+        },
+        {
+          "kind": "招生简章",
+          "label": "河南大学2025-2026学年度国际学生本科项目招生简章",
+          "url": "https://dwhy.henu.edu.cn/info/1254/5088.htm"
+        },
+        {
+          "kind": "招生简章",
+          "label": "2025-2026 Undergraduate Admissions Guide for Int'l Students（官网英文版，2025-2026学年）",
+          "url": "https://isclc.henu.edu.cn/info/1028/1490.htm"
+        },
+        {
+          "kind": "参考资料",
+          "label": "关于组织申报2027-2028学年“丝绸之路”中国政府奖学金项目工作的通知（2026年10月20日，面向学院申报，非学生招生简章）",
+          "url": "https://dwhy.henu.edu.cn/info/1254/7268.htm"
+        },
+        {
+          "kind": "参考资料",
+          "label": "Information about studying at Henan University for self-funded international students（官网自费生信息页，未标注年份）",
+          "url": "https://isclc.henu.edu.cn/info/1029/1330.htm"
+        },
+        {
+          "kind": "参考资料",
+          "label": "学院简介（河南大学国际教育学院官网，未标注年份）",
+          "url": "https://dwhy.henu.edu.cn/xygk/xyjj.htm"
+        }
+      ]
+    }
+  ]
+},
+chongqingqinggong: {
+  "name": "重庆轻工职业学院",
+  "city": "重庆",
+  "coop": true,
+  "meta": "民办普通高职专科学校 · 国际学生招生简章官网未找到，待学校发布",
+  "intro": "截至2026年12月18日核查，官网未找到2027年及往年国际学生招生简章，首次招生待学校发布。",
+  "srcNote": "来源：国际学生招生简章官网未找到（截至2026年12月18日核查），待学校发布；参考资料《2025年招生章程》为国内招生章程，非国际学生简章。",
+  "sections": [
+    {
+      "t": "一、学校基本信息",
+      "p": [
+        "【一、学校基本信息】",
+        "重庆轻工职业学院是重庆市教育委员会主管的民办全日制普通高等职业学校，办学层次为高职（专科）。学校位于重庆市高新区宝洪路4号附88号，学校标识码4150014368，毕业颁发重庆轻工职业学院全日制普通高职专科毕业证书。以上为《重庆轻工职业学院2025年招生章程》口径，该章程适用于2025年全日制（国内）招生，不是国际学生招生简章。",
+        "<b class=\"lead\">国际学生招生简章</b>：截至2026年12月18日核查，学校官网（www.cqivc.com）未找到2027年及往年国际学生招生简章，首次招生待学校发布。以下各节无官网简章依据的，一律写未公开/待学校发布，不引用中介站数字。"
+      ]
+    },
+    {
+      "t": "二、申请时间",
+      "p": [
+        "【二、申请时间】",
+        "<b class=\"lead\">学历项目</b>：开放、截止、报到日期均未公开，待学校发布国际学生招生简章。",
+        "<b class=\"lead\">语言项目（春季3月入学）</b>：开放、截止、报到日期均未公开，待学校发布。",
+        "<b class=\"lead\">语言项目（秋季9月入学）</b>：开放、截止、报到日期均未公开，待学校发布。"
+      ]
+    },
+    {
+      "t": "三、招生专业与项目（专业名称＋授课语言）",
+      "p": [
+        "【三、招生专业与项目（专业名称＋授课语言）】",
+        "官网未找到国际学生招生专业与项目名单，学历项目、语言项目（汉语进修等）是否招收、专业名称及授课语言均未公开，待学校发布。国内招生专业名单不等于国际学生招生专业，不在此列作国际学生项目。"
+      ]
+    },
+    {
+      "t": "四、费用",
+      "p": [
+        "【四、费用】",
+        "国际学生学费、住宿费、报名费、保险费等均未公开，待学校发布。国内学生收费标准不适用于国际学生，不在此引用。"
+      ]
+    },
+    {
+      "t": "五、奖学金",
+      "p": [
+        "【五、奖学金】",
+        "国际学生奖学金项目、金额、申请条件及截止日期均未公开，待学校发布。国内学生奖助学金不适用于国际学生，不在此引用。"
+      ]
+    },
+    {
+      "t": "六、申请资格",
+      "p": [
+        "【六、申请资格】",
+        "未公开，待学校发布国际学生招生简章。"
+      ]
+    },
+    {
+      "t": "七、申请材料",
+      "p": [
+        "【七、申请材料】",
+        "未公开，待学校发布国际学生招生简章。"
+      ]
+    },
+    {
+      "t": "八、申请流程",
+      "p": [
+        "【八、申请流程】",
+        "未公开，待学校发布国际学生招生简章。"
+      ]
+    },
+    {
+      "t": "九、联系方式",
+      "p": [
+        "【九、联系方式】",
+        "<b class=\"lead\">学校地址</b>：重庆高新区宝洪路4号附88号，邮编401329（2025年招生章程口径）。",
+        "<b class=\"lead\">咨询电话</b>：023-61738008；传真：023-61738002；监督电话：023-61738006（2025年招生章程口径，为国内招生咨询联系方式）。",
+        "<b class=\"lead\">学校网址</b>：<a href=\"http://www.cqivc.com\" target=\"_blank\" rel=\"noopener\">http://www.cqivc.com</a>",
+        "<b class=\"lead\">国际学生招生专用电话、邮箱</b>：未公开，待学校发布。"
+      ]
+    },
+    {
+      "t": "十、来源",
+      "p": [
+        "【十、来源】",
+        "<b class=\"lead\">国际学生招生简章</b>：官网未找到（截至2026年12月18日核查），待学校发布。"
+      ],
+      "links": [
+        {
+          "kind": "参考资料",
+          "label": "其他参考资料：《重庆轻工职业学院2025年招生章程》（2025年，国内全日制招生章程，重庆市人民政府网发布，2025-06-12）",
+          "url": "https://www.cq.gov.cn/zwgk/zfxxgkml/zdlyxxgk/jy1/jyzt/qggk/zkdt/202506/t20250612_14708776.html"
+        }
+      ]
+    }
+  ]
+},
+jiangxiyingyongkeji: {
+  "name": "江西应用科技学院",
+  "city": "南昌",
+  "coop": true,
+  "meta": "民办普通本科高校 · 语言项目春季3月、秋季9月入学（2026年简章）",
+  "intro": "2026年国际留学生招生简章招收语言进修生，学制一年；入学前3个月申请，具体日期简章未写明。",
+  "srcNote": "来源：《江西应用科技学院2026年国际留学生招生简章》（2026年，官网招生简章页已公开同一简章）。",
+  "nextNote": "语言项目入学前3个月申请（春季3月入学约12月、秋季9月入学约6月），具体日期简章未写明，以学校网上发布的招生信息为准。",
+  "sections": [
+    {
+      "t": "一、学校基本信息",
+      "p": [
+        "江西应用科技学院始建于1984年，是经教育部批准设置的全日制普通本科高校，2018年获批学士学位授予权单位，2024年通过教育部本科教学工作合格评估，是江西省首批应用型转型发展试点本科高校。学校位于江西省南昌市，占地面积110.56万平方米，现有全日制在校生19000余人。2026年国际留学生招生简章招收语言进修生，学制一年。官网招生简章页已公开同一2026简章，来源见第十节。"
+      ]
+    },
+    {
+      "t": "二、申请时间",
+      "p": [
+        "学历项目：2026年简章未收录学历项目，未公开。",
+        "语言项目春季3月入学：申请报名时间为入学前3个月，具体日期以学校网上发布的招生信息为准；开学时间为每年3月和9月（简章中文写每年9月份，英文写3月和9月，两处不一致），具体时间以录取通知书为准。",
+        "语言项目秋季9月入学：申请报名时间为入学前3个月，具体日期以学校网上发布的招生信息为准；开学时间同上。"
+      ]
+    },
+    {
+      "t": "三、招生专业与项目（专业名称＋授课语言）",
+      "p": [
+        "语言进修生（中英文授课，HSK中文专业），学制一年。"
+      ]
+    },
+    {
+      "t": "四、费用",
+      "p": [
+        "学费6000元/年；住宿费1500元/年（校内留学生公寓，四人间，不含卧具及个人用品）；保险费800元/年（自购）；体检费500元/年（自行前往江西出入境检验检疫机构自费办理）；居留许可费400元/年（公安部门收取）；生活用品视个人消费自购。申请费简章未写，未公开。"
+      ]
+    },
+    {
+      "t": "五、奖学金",
+      "p": [
+        "2026年简章未提及奖学金，未公开。"
+      ]
+    },
+    {
+      "t": "六、申请资格",
+      "p": [
+        "高中或高中以上学历；18至30周岁非中国籍公民，身体健康，品行端正，遵守中国法律和学校规章制度；持有外国普通有效护照；高中各科成绩均在C以上；无违法犯罪记录；家庭存款证明30000至50000元人民币。"
+      ]
+    },
+    {
+      "t": "七、申请材料",
+      "p": [
+        "1.《江西应用科技学院外国留学生入学申请表》；2.《江西应用科技学院外国留学生入学测试登记表》；3.高中毕业证书（应届毕业生先提供毕业证明）；4.高中阶段成绩单；5.护照复印件及照片3张；6.《外国人体格检查表》；7.无犯罪记录证明（需经中国驻当地大使馆认证）；8.家庭资金证明30000至50000元人民币；9.从中国其他高校转入者提供原学校推荐信或相关表现证明。第3、4项为原件，材料文字为中文或英文，文件按顺序命名放一个压缩包，命名为名字+国籍+性别+护照。"
+      ]
+    },
+    {
+      "t": "八、申请流程",
+      "p": [
+        "1.在国际合作与交流处网站下载申请表、测试登记表和体检表，填好后连同全部申请材料发送至JUAS.HAN@aliyun.com；2.国际合作与交流处和学院初审；3.初审通过后邮件通知线上测试时间，准时参加；4.通过线上测试后邮件或电话确认，发放录取通知书；5.经教育厅审批后发放JW202表；6.持录取通知书、JW202表、体检表等到中国使领馆申请X签证；7.按规定时间来校报到缴费，携带材料原件纸质版核验，参加线下测试，材料造假或不合格作退学处理。"
+      ]
+    },
+    {
+      "t": "九、联系方式",
+      "p": [
+        "江西应用科技学院国际合作与交流处；电话0791-83652535；邮箱juas.han@aliyun.com；网址https://www.jxuas.edu.cn/gjxsjlc/zs/zsjz.htm ；地址中国江西南昌新建区宏福大道2888号。"
+      ]
+    },
+    {
+      "t": "十、来源",
+      "p": [
+        "江西应用科技学院2026年国际留学生招生简章（2026年，官网招生简章页已公开同一简章）"
+      ],
+      "links": [
+        {
+          "kind": "招生简章",
+          "label": "江西应用科技学院2026年国际留学生招生简章（官网国际合作与交流处招生简章页）",
+          "url": "https://www.jxuas.edu.cn/gjxsjlc/zs/zsjz.htm"
+        }
+      ]
+    }
+  ]
+},
+jili: {
+  "name": "吉利学院",
+  "city": "四川成都",
+  "coop": true,
+  "meta": "全日制民办普通本科高校（非营利性） · 国际学生招生简章官网未找到，待学校发布",
+  "intro": "官网未找到国际学生招生简章，可能为首次招生；2025年国际学生管理暂行办法仅有制度口径，无具体专业与费用。",
+  "srcNote": "来源：国际学生招生简章官网未找到（无2027年简章，亦未找到往年简章），待学校发布；参考资料为学校简介、2025年《国际学生管理暂行办法》等官网页面。",
+  "sections": [
+    {
+      "t": "一、学校基本信息",
+      "p": [
+        "吉利学院是由吉利控股集团举办的非营利性普通本科高校，始建于1999年；2014年升格为全日制民办普通本科高校；2020年经教育部批准整体搬迁至成都东部新区办学（原北京吉利学院）。学校位于成都市东部新区龙泉湖畔，校园占地约2000亩，学生规模约20000人。学校设有智能网联与新能源汽车学院、智能制造学院、智能科技学院、电子信息工程学院、航空航天学院、商学院、盛宝金融科技学院、艺术设计学院等16个二级学院，车辆工程、新能源汽车工程、智能车辆工程、数据科学与大数据技术、人工智能、艺术设计学等39个本科招生专业（以上为学校官网学校简介口径，相关数据截止日期2025年11月；39个本科招生专业为学校整体专业数，不是国际学生招生专业名单）。",
+        "国际学生工作归口部门为国际合作与交流处，负责国际学生管理的政策制定、培训指导、统筹协调及招生管理；国际教育学院负责学历国际学生录取标准会同确定、来华留学入境签证、入学教育、宿舍管理与奖助学金评审等（2025年《吉利学院国际学生管理暂行办法》口径）。",
+        "<b class=\"lead\">官网未找到国际学生招生简章</b>：学校国际合作与交流处官网「留学吉利服务—招生及奖学金信息」栏目共12条，未见国际学生招生简章；「在线申请」栏目仅1条2022年英文证明材料通知，无国际学生在线申请入口说明。可能为首次招生，简章待学校发布。"
+      ]
+    },
+    {
+      "t": "二、申请时间",
+      "p": [
+        "<b class=\"lead\">学历项目</b>：申请开放未公开，申请截止未公开，报到日期未公开，待学校发布招生简章。",
+        "<b class=\"lead\">语言项目春季3月入学</b>：是否招生未公开，申请开放未公开，申请截止未公开，报到日期未公开，待学校发布。",
+        "<b class=\"lead\">语言项目秋季9月入学</b>：是否招生未公开，申请开放未公开，申请截止未公开，报到日期未公开，待学校发布。"
+      ]
+    },
+    {
+      "t": "三、招生专业与项目（专业名称＋授课语言）",
+      "p": [
+        "官网未找到国际学生招生简章，国际学生招生专业名单及授课语言未公开，待学校发布。",
+        "仅有制度口径（2025年《吉利学院国际学生管理暂行办法》）：学校为国际学生提供学历教育和非学历教育；学历教育学生类别为本科生；非学历教育学生类别为短期访游学、参营、参赛、项目活动等的学生和语言生、预科生、进修研修生。该办法未列具体专业、授课语言、学制与招生名额，不能据此确认任何专业已对国际学生开放招生。",
+        "<b class=\"lead\">语言项目</b>：制度中列有语言生类别，但具体语言项目名称、授课语言、入学季与课程安排未公开，待学校发布。"
+      ]
+    },
+    {
+      "t": "四、费用",
+      "p": [
+        "国际学生学费、住宿费、申请费、保险费等官网未公开，待学校发布招生简章。国内学生收费标准不适用于国际学生，不在此引用。"
+      ]
+    },
+    {
+      "t": "五、奖学金",
+      "p": [
+        "国际学生奖学金具体项目、金额、名额与申请时间官网未公开。2025年《吉利学院国际学生管理暂行办法》仅写：学校将根据国际学生发展规模，适时设立吉利学院国际学生奖助学金，奖助学金具体管理及使用办法将另行发文规定；国际教育学院负责国际学生奖助学金评审，并协同财务处发放。截至本次核查，官网未找到该奖助学金的具体办法或招生简章口径。"
+      ]
+    },
+    {
+      "t": "六、申请资格",
+      "p": [
+        "官网未公开，待学校发布招生简章。2025年管理办法仅定义国际学生为不具有中国国籍且在学校接受教育的外国学生，未写学历、年龄、语言水平等申请资格。"
+      ]
+    },
+    {
+      "t": "七、申请材料",
+      "p": [
+        "官网未公开，待学校发布招生简章。"
+      ]
+    },
+    {
+      "t": "八、申请流程",
+      "p": [
+        "官网未公开，待学校发布招生简章。制度口径仅写：国际合作与交流处制定国际学生招生计划，经学校审批后公布招生简章，并按照招生简章规定的条件和程序招收国际学生；各学院接受国际学生的协议须报国际合作与交流处审核并履行学校合同审批程序。"
+      ]
+    },
+    {
+      "t": "九、联系方式",
+      "p": [
+        "<b class=\"lead\">学校地址</b>：四川省成都市东部新区成简大道二段123号（国际合作与交流处官网页脚写作：四川省成都市简阳市东部新区成简大道二段123号），邮编641423。",
+        "<b class=\"lead\">国际合作与交流处</b>：地址吉利学院弘德楼121—131办公室，电话028-6328 6302（页脚电话028-63286302）；邮箱官网未公开。",
+        "<b class=\"lead\">学校电话</b>：400-630-2020；招生就业处电话028-63286222（国内招生口径，国际学生咨询请优先联系国际合作与交流处确认）。",
+        "<b class=\"lead\">学校官网</b>：<a href=\"https://www.guc.edu.cn/\" target=\"_blank\" rel=\"noopener\">https://www.guc.edu.cn/</a> ；国际合作与交流处官网：<a href=\"https://guoji.guc.edu.cn/\" target=\"_blank\" rel=\"noopener\">https://guoji.guc.edu.cn/</a>"
+      ]
+    },
+    {
+      "t": "十、来源",
+      "p": [
+        "<b class=\"lead\">招生简章</b>：官网未找到国际学生招生简章（无2027年简章，亦未找到往年国际学生招生简章），待学校发布。",
+        "其他参考资料（均为学校官网）："
+      ],
+      "links": [
+        {
+          "kind": "参考资料",
+          "label": "吉利学院学校简介（相关数据截止日期2025年11月）",
+          "url": "https://www.guc.edu.cn/xxgk/xxjj/A001001001index_1.htm"
+        },
+        {
+          "kind": "参考资料",
+          "label": "《吉利学院国际学生管理暂行办法》（吉校字〔2025〕39号，2025年4月8日印发）",
+          "url": "https://guoji.guc.edu.cn/content_file/hzjl/zczd/2026/1/1ac4480b42964bfc9d894f65ff81b586.pdf"
+        },
+        {
+          "kind": "参考资料",
+          "label": "国际合作与交流处「招生及奖学金信息」栏目",
+          "url": "https://guoji.guc.edu.cn/lxjlfw/zsjjxjxx/A027005001index_1.htm"
+        },
+        {
+          "kind": "参考资料",
+          "label": "国际合作与交流处「在线申请」栏目",
+          "url": "https://guoji.guc.edu.cn/lxjlfw/zxsq/A027005002index_1.htm"
+        },
+        {
+          "kind": "参考资料",
+          "label": "国际合作与交流处「联系我们」",
+          "url": "https://guoji.guc.edu.cn/bmgk/lxwm/A027001003index_1.htm"
+        },
+        {
+          "kind": "参考资料",
+          "label": "吉利学院「联系我们」",
+          "url": "https://www.guc.edu.cn/xyfw/lxwm/A001015006index_1.htm"
+        }
+      ]
+    }
+  ]
+},
+yubei: {
+  "name": "豫北医学院",
+  "city": "新乡",
+  "coop": true,
+  "meta": "民办普通本科高校 · 学历项目与语言项目（2026年官网简章）",
+  "intro": "前身为新乡医学院三全学院，2025年2月转设为豫北医学院，位于河南省新乡市，2017年获批招收来华留学生资质。2026年国际学生招生简章由国际教育学院于2026年4月25日发布在学校英文官网，中英双语。",
+  "srcNote": "来源：《豫北医学院2026年国际学生招生简章》（2026年4月25日发布，学校英文官网）及简章PDF附件；2027年申请开放与截止简章未写、未公开，专业授课语言简章未标注。",
+  "sections": [
+    {
+      "t": "一、学校基本信息",
+      "p": [
+        "豫北医学院前身为新乡医学院三全学院，2025年2月转设为豫北医学院，民办普通本科高校，位于河南省新乡市，2017年获批招收来华留学生资质。2026年国际学生招生简章由国际教育学院于2026年4月25日发布在学校英文官网，中英双语。"
+      ]
+    },
+    {
+      "t": "二、申请时间",
+      "p": [
+        "<b class=\"lead\">学历项目（秋季9月入学，2026年官网简章）</b>：申请时间为2026年4月15日至2026年9月30日（该窗口已关闭），在线申请平台 <a href=\"https://sqmc.at0086.cn/StuApplication/Login.aspx\" target=\"_blank\" rel=\"noopener\">https://sqmc.at0086.cn/StuApplication/Login.aspx</a>。报到注册2026年9月15日至10月15日、11月1日至12月1日，具体以录取通知书为准。",
+        "<b class=\"lead\">语言项目春季3月入学</b>：2026年简章未分春季批次，未公开。",
+        "<b class=\"lead\">语言项目秋季9月入学</b>：与学历项目同一申请窗口，2026年4月15日至2026年9月30日，报到同上。",
+        "<b class=\"lead\">2027年申请</b>：开放与截止简章未写，未公开。"
+      ]
+    },
+    {
+      "t": "三、招生专业与项目（专业名称＋授课语言）",
+      "p": [
+        "临床医学（6年，计划70人，简章未标注授课语言，免HSK、要求英语水平）；生物技术（4年，计划30人，简章未标注授课语言，要求HSK4级及以上）；药学（4年，计划30人，简章未标注授课语言，要求HSK4级及以上）；护理学（4年，计划30人，简章未标注授课语言，要求HSK4级及以上）；汉语语言生（1年，计划50人）。"
+      ]
+    },
+    {
+      "t": "四、费用",
+      "p": [
+        "申请费400元/人，仅收一次不退。学费：临床医学第一学年10000元，第二至六学年20000元/学年；药学、护理学、生物技术20000元/学年；语言生10000元/学年。住宿费4500元/人/学年，双人间。教材费约1000元/年，居留许可400元/年，体检500元/年，保险800元/年。"
+      ]
+    },
+    {
+      "t": "五、奖学金",
+      "p": [
+        "河南省政府奖学金（本科生）：第一学年10000元/人，第二至四学年15000元/人/学年，仅限非临床医学专业、HSK4级及以上者申请。校级奖学金：新生奖学金学费减免10%，校长奖学金10000元/人，优秀学生奖学金一等5000元、二等3000元、三等2000元/人，汉语水平奖学金HSK4级1000元、5级2000元、6级3000元/人，单项奖学金500元/人。奖学金申请截止简章未写，未公开。"
+      ]
+    },
+    {
+      "t": "六、申请资格",
+      "p": [
+        "非中国籍，身心健康，无犯罪记录，遵守中国法律与校规；学位生高中毕业或同等学力、23周岁以下，语言生25周岁以下；非临床医学专业HSK4级及以上或同等汉语水平；非英语母语者IELTS 5.5及以上或同等英语水平、或CSCA英语成绩；通过学校审核。"
+      ]
+    },
+    {
+      "t": "七、申请材料",
+      "p": [
+        "材料须为中英文，其他语言附公证译件。"
+      ],
+      "list": [
+        "在线申请表；",
+        "护照复印件及签证页；",
+        "2寸白底照片；",
+        "高中毕业证与成绩单原件或公证译件；",
+        "无犯罪记录证明（6个月内）；",
+        "经济担保书及银行存款证明；",
+        "约3分钟英文自我介绍视频；",
+        "外国人体格检查记录（6个月内）；",
+        "未满18周岁者监护人委托书；",
+        "英语水平证明；",
+        "HSK证书及河南省政府奖学金申请表（申请该奖学金的非临床医学专业）。"
+      ]
+    },
+    {
+      "t": "八、申请流程",
+      "p": [
+        "在线提交申请并上传材料；学校审核含面试或笔试；审核通过后缴纳400元申请费；学校寄发录取通知书与JW202表；持录取通知书、JW202表到中国使领馆办X1/X2签证；按通知书时间报到注册、体检、办居留许可。"
+      ]
+    },
+    {
+      "t": "九、联系方式",
+      "p": [
+        "豫北医学院国际教育学院；电话+86-373-3029935；邮箱gjjyxy@sqmc.edu.cn；地址河南省新乡市金穗大道东段，邮编453003；官网 <a href=\"https://en.sqmc.edu.cn/\" target=\"_blank\" rel=\"noopener\">https://en.sqmc.edu.cn/</a> 。"
+      ]
+    },
+    {
+      "t": "十、来源",
+      "p": [
+        "<b class=\"lead\">招生简章（官网）</b>：豫北医学院2026年国际学生招生简章（2026年4月25日发布），链接见下。"
+      ],
+      "links": [
+        {
+          "kind": "招生简章 / 官网来源",
+          "label": "豫北医学院2026年国际学生招生简章（2026年4月25日发布）",
+          "url": "https://en.sqmc.edu.cn/2026/0425/c4714a131397/page.htm"
+        },
+        {
+          "kind": "招生简章PDF附件 / 官网来源",
+          "label": "豫北医学院2026年国际学生招生简章PDF附件",
+          "url": "https://en.sqmc.edu.cn/_upload/article/files/1f/e5/22a066b14a51acf37b023195a69d/67225874-3a2d-406f-855d-98607c327f10.pdf"
+        }
+      ]
+    }
+  ]
+},
+zhejiang: {
+  name:"浙江科技大学", city:"杭州", meta:"公办本科 · 本科 / 硕士 / 博士 / 语言项目",
+  intro:"小和山和安吉两个校区，本科与硕士全英文授课专业较多，春季另有汉语项目与「汉语＋机器人」进修项目。",
+  srcNote:"来源：《2027 春季非学历项目招生简章》《2027 春“汉语＋机器人”进修项目招生指南》《2026-2027 学年国际学生新生奖学金申请指南》；学历项目 2027 年简章直链未找到，学历项目时间与奖学金窗口为 2026 年参考口径。",
+  sections:[
+    {t:"一、学校基本信息", p:[
+      "国际教育学院负责招生，在线申请系统 <a href=\"https://isam.zust.edu.cn/\" target=\"_blank\" rel=\"noopener\">isam.zust.edu.cn</a>。小和山和安吉两个校区。"
+    ]},
+    {t:"二、申请时间", p:[
+      "<b class=\"lead\">学历项目（本科、硕士、博士）：</b>秋季 9 月入学，申请一般在入学前一个学期开放，具体开放和截止以当年简章为准。奖学金申请参考 2026 年窗口：浙江省政府奖学金和校优秀新生奖学金 1 月 18 日至 5 月 30 日；CSC 高水平研究生 3 月 10 日截止，丝绸之路项目 5 月 25 日截止。",
+      "<b class=\"lead\">语言项目春季 3 月入学：</b>2027 年春季汉语项目 3 月 8 日开学，已招满；汉语＋机器人项目报名截止 2027 年 1 月 8 日，3 月 8 日开学。",
+      "<b class=\"lead\">语言项目秋季 9 月入学：</b>以学校当年秋季简章公布的申请时间为准。"
+    ]},
+    {t:"三、招生专业与项目（专业名称＋授课语言）", p:[
+      "<b class=\"lead\">本科 · 全英文授课，16 个专业：</b>国际经济与贸易、土木工程、国际商务、计算机科学与技术、信息与计算科学、食品科学与工程、通信工程、应用物理学、数字媒体技术、数据科学与大数据技术、机器人工程、车辆工程、建筑学、人工智能、生物工程、视觉传达设计。学制 4 年，秋季 9 月入学。",
+      "<b class=\"lead\">本科 · 中文授课：</b>汉语言文学（商务汉语方向）。其余中文授课本科专业以当年简章专业表为准。",
+      "<b class=\"lead\">硕士 · 全英文授课，12 个专业：</b>土木工程、化学工程与工艺、机械工程、土木工程（工程仿真计算与统计方向）、计算机技术、机械工程（智能制造与控制工程方向）、数学、物理学、应用统计、艺术、国际商务、资源与环境。学制 3 年，秋季 9 月入学。",
+      "<b class=\"lead\">硕士 · 中文授课：</b>国际中文教育。其余中文授课硕士专业以当年简章专业表为准。",
+      "<b class=\"lead\">博士：</b>招收国际学生，专业和导师以当年简章为准。",
+      "<b class=\"lead\">语言项目 · 春季 3 月入学：</b>汉语项目，1 学期，2027 年 3 月 8 日至 6 月 25 日，每周 20 课时。2027 春季已招满。",
+      "<b class=\"lead\">语言项目 · 春季 3 月入学：</b>汉语＋机器人进修项目，2027 年 3 月 8 日至 6 月 11 日，共 14 周，每周 22 课时（汉语 18 节＋机器人 4 节），汉语零起点，报名截止 2027 年 1 月 8 日。",
+      "<b class=\"lead\">语言项目 · 秋季 9 月入学：</b>秋季汉语项目以学校当年秋季简章公布为准，申请一般提前一个学期开放。"
+    ]},
+    {t:"四、费用", p:[
+      "学费：中文授课本科非艺术类 17,000 元/年，艺术类 20,000 元/年；英文授课本科按专业另定；研究生 21,000 元/年（非艺术、中文授课），25,000 元/年（艺术类及英文授课）。",
+      "语言项目学费：春季汉语项目 7,500 元/学期；汉语＋机器人项目 8,500 元。",
+      "住宿费：校内双人间 600 元/床/月，最短租期一学期，住宿押金 1,000 元。",
+      "申请费 400 元，不退。录取后缴预缴学费保留名额：学历生 3,000 元，非学历生 1,000 元。综合医疗保险 800 元/年。"
+    ]},
+    {t:"五、奖学金", p:[
+      "<b class=\"lead\">中国政府奖学金（CSC）：</b>机构代码 11057。2026 季高水平研究生项目截止 3 月 10 日，丝绸之路项目截止 5 月 25 日，2027 季以官网为准。",
+      "<b class=\"lead\">国际中文教师奖学金：</b>可申请，细则以当年通知为准。",
+      "<b class=\"lead\">浙江省政府奖学金：</b>A 类 30,000 元（硕士），B 类 20,000 元（本科），2026 年申请期 1 月 18 日至 5 月 30 日。",
+      "<b class=\"lead\">浙江科技大学优秀新生奖学金：</b>第一年学费 100% / 70% / 50% / 30% 四档，须先获预录取。"
+    ]},
+    {t:"六、申请资格", p:[
+      "语言项目：不超过 35 周岁，高中毕业或同等学历，未满 18 周岁须提交在华法定监护人法律文件。汉语＋机器人项目另要求英语雅思 5.5 同等水平以上。",
+      "学历项目：学历、年龄、成绩、语言门槛以当年各层次简章为准。MOI 能否代替 IELTS 须邮件向学校确认。"
+    ]},
+    {t:"七、申请材料", list:[
+      "浙江科技大学来华留学生申请表（在线系统填写）",
+      "护照首页扫描件",
+      "白底证件照片",
+      "最高学历证书及成绩单（中英文对照，应届生交预毕业证明）",
+      "语言证明（按项目要求）",
+      "研究计划和推荐信（硕士、博士）",
+      "外国人体格检查表",
+      "无犯罪记录证明",
+      "经济担保证明（至少一年学费相当金额存款证明）",
+      "申请费 400 元汇款凭证"
+    ]},
+    {t:"八、申请流程", p:[
+      "在线系统提交申请和材料，缴纳申请费，学校审核，录取后缴预缴学费保留名额，学校发录取通知书和 JW202 表，学生申请签证后按时报到。"
+    ]},
+    {t:"九、联系方式", p:[
+      "国际教育学院电话 0086-571-8507-0141，网址 <a href=\"https://ies.zust.edu.cn\" target=\"_blank\" rel=\"noopener\">ies.zust.edu.cn</a>，地址浙江省杭州市西湖区留下街道留和路 318 号（小和山校区）。"
+    ]},
+    {t:"十、来源", links:[
+      {kind:"招生简章", label:"《2027 春季非学历项目招生简章》", url:"https://ies.zust.edu.cn/info/1271/4322.htm"},
+      {kind:"招生简章", label:"《2027 春“汉语＋机器人”进修项目招生指南》", url:"https://ies.zust.edu.cn/info/1271/4477.htm"},
+      {kind:"招生简章", label:"学历项目 2027 年简章直链未找到，见国际教育学院网站（学历项目时间与奖学金窗口为 2026 年参考口径，2027 年简章出台后须更新）", url:"https://ies.zust.edu.cn"},
+      {kind:"参考资料", label:"全英文授课专业页（官网常年页面，未标注年份）", url:"https://www.zust.edu.cn/gj/qywskzy.htm"},
+      {kind:"参考资料", label:"《2026-2027 学年国际学生新生奖学金申请指南》", url:"https://ies.zust.edu.cn/info/1271/4218.htm"}
+    ]}
+  ]
+},
+guizhou: {
+  "name": "贵州大学",
+  "city": "贵阳",
+  "meta": "“211工程” · 本科 / 硕士 / 博士 / 汉语进修",
+  "intro": "学历项目秋季 9 月入学，汉语进修项目春季 3 月与秋季 9 月均有招生指南。",
+  "srcNote": "来源：官网 2027 年本科、硕士、博士专业目录、2027 年春季汉语进修指南（附件已核实：申请截止 2026 年 12 月 15 日，已截止）及 2026 年各奖学金、汉语进修指南（见「十、来源」）。中国政府奖学金高水平研究生 2027-2028 学年申请截止 2026 年 12 月 15 日（已过期）。",
+  "sections": [
+    {
+      "t": "一、学校基本信息",
+      "p": [
+        "贵州大学创建于1902年，位于中国贵州省贵阳市花溪区。学校先后成为国家“211工程”大学、国家世界一流学科建设高校、教育部与贵州省人民政府“部省合建”高校。学科门类涵盖文学、历史学、哲学、理学、工学、农学、医学、经济学、管理学、法学、教育学、艺术学及交叉学科。2026年秋季汉语进修指南称学校下设38个学院，在校全日制本科学生34000余人、研究生17000余人；2026年中国政府奖学金东盟国家项目指南称下设40个学院、研究生18000余人，两份官网指南口径不一致，以上数字仅作学校规模参考。国际学生招生与管理由国际教育学院负责，地址为贵州大学西校区国际教育学院。学校招收本科、硕士、博士学历国际学生，并招收汉语进修项目（非学历）国际学生。2027年本科、硕士、博士国际学生招生专业目录已在官网发布；2027年春季学期汉语进修项目申请指南附件已核实，申请截止2026年12月15日（已截止）；2027-2028学年中国政府奖学金高水平研究生申请指南已在官网发布，申请截止2026年12月15日（已过期），见第十节说明。"
+      ]
+    },
+    {
+      "t": "二、申请时间",
+      "p": [
+        "学历项目（秋季9月入学）：",
+        "申请开放日期：未公开（本次读取的官网简章未写2027年学历项目自费申请开放日）。",
+        "申请截止日期：2027年学历项目自费申请截止日未公开。中国政府奖学金高水平研究生2027-2028学年申请截止2026年12月15日（已过期）。以下为官网已发布的上周期口径，仅作参考，不得当作2027年截止日：2026年贵州大学留学生奖学金申请截止2026年6月15日，本科申请者CSCA成绩单最晚2026年6月10日前提交至贵州大学国际学生服务平台；2026/2027学年中国政府奖学金“高水平研究生”项目须于2025年12月30日前提交至贵州大学国际学生服务平台；2026年中国政府奖学金东盟国家项目（部省共设）申请截止2026年3月15日；2026年中国政府奖学金“丝绸之路”项目申请截止2026年5月15日。",
+        "报到日期：2026年各奖学金指南均写入学时间为2026年8月底或9月初，具体以录取通知书为准；2027年具体报到日未公开。",
+        "语言项目春季3月入学：",
+        "申请开放日期：未公开。",
+        "申请截止日期：2026年12月15日（已截止）。据官网《贵州大学2027年春季学期国际学生汉语进修项目（非学历）申请指南》附件原文（官网文章日期2026年11月16日）。另，2026年国际中文教师奖学金一学期研修生可于2027年3月入学，申请时间为2026年3月1日至2026年10月31日。",
+        "报到日期：未公开。",
+        "语言项目秋季9月入学：",
+        "申请开放日期：未公开。",
+        "申请截止日期：2026年秋季学期汉语进修项目申请截止2026年6月20日（2026年口径）；2027年秋季截止日未公开。",
+        "报到日期：未公开。"
+      ]
+    },
+    {
+      "t": "三、招生专业与项目（专业名称＋授课语言）",
+      "p": [
+        "（一）本科项目（2027年目录，学制一般4年，建筑学、城乡规划、动物医学5年）",
+        "中文授课：汉语言文学（中文，备注HSK5级230分以上）、历史学（中文）、新闻学（中文，备注HSK5级230分以上）、法学（中文）、音乐表演（声乐）（中文）、音乐表演（键盘）（中文）、音乐表演（管弦）（中文）、表演（中文）、舞蹈表演（中文）、绘画（国画）（中文）、绘画（油画）（中文）、绘画（版画）（中文）、视觉传达设计（视觉传达设计）（中文，须提供作品集）、视觉传达设计（文创设计）（中文）、视觉传达设计（数字艺术设计）（中文）、视觉传达设计（视觉空间设计）（中文）、工商管理（中文）、市场营销（中文）、会计学（中文）、工程管理（中文）、经济学（中文）、金融学（中文）、农林经济管理（中文）、政治学与行政学（中文）、社会工作（中文）、行政管理（中文）、文化产业管理（中文）、旅游管理（中文）、生物科学（中文）、生态学（中文）、数据科学与大数据技术（中文）、物理学（中文）、能源与动力工程（中文）、建筑学（中文）、城乡规划（中文）、农业机械化及其自动化（中文）、机械设计制造及其自动化（中文）、材料成型及控制工程（中文）、化学（中文）、化学工程与工艺（中文）、环境工程（中文）、行星科学（中文）、资源勘查工程（中文）、地质工程（中文）、水文与水资源工程（中文）、农学（中文）、植物保护（中文）、烟草（中文）、采矿工程（中文）、矿物加工工程（中文）、安全工程（中文）、动物科学（中文）、草业科学（中文）、食品科学与工程（中文）、食品质量与安全（中文）、酿酒工程（中文）、药学（中文）、机械设计制造及其自动化（中外合作办学）（中文，只招收自费学生）、化学工程与工艺（中外合作办学）（中文，只招收自费学生）、环境科学（中外合作办学）（中文，只招收自费学生）。",
+        "中文或英文授课：化学生物学（中文或英文）、动物医学（中文或英文）。",
+        "本科目录提示部分专业后期可能调整，须关注最新更新版本；所有信息以中文为准。本科申请须按专业参加CSCA测试，科目按目录逐专业确定，文科类多为文科中文与数学，理工农类多为理科中文、数学及物理或化学，环境工程、行星科学、资源勘查工程、地质工程、水文与水资源工程、药学及中外合作办学专业为理科中文、数学、物理、化学。",
+        "（二）硕士项目",
+        "官网已发布《贵州大学2027年国际学生招生硕士专业目录》，本次整理未能读取附件全文，2027年硕士专业完整名单未公开核实，不得以其他年份名单替代。以下为官网2026年中国政府奖学金东盟国家项目硕士专业目录，仅适用于该奖学金项目2026年口径：生态学（中文或英文）、国际中文教育（中文）、新闻传播学（中文）、应用经济学（中文）、管理科学与工程（中文）、工商管理学（中文）、药学（中文或英文）、环境科学与工程（中文）、计算机科学与技术（中文）、工程管理（中文或英文）、生物学（中文或英文）、作物学（中文或英文）、植物保护（中文或英文）、森林培育（中文）、兽医学（中文或英文）、农药学（中文或英文）、电子科学与技术（中文）、中国语言文学（中文），学制均为3年。",
+        "2026年中国政府奖学金“丝绸之路”项目资助硕士专业：资源利用与植物保护（中文/英文）、茶学（中文/英文），植物保护为博士、硕士（中文/英文）。",
+        "2026年国际中文教师奖学金硕士专业：国际中文教育（中文，资助期限2年，学习期限3年）。",
+        "（三）博士项目（2027年目录，学制4年，按专业与研究方向列示）",
+        "中文授课：法学理论（中文）、民商法学（中文）、环境与资源保护法学（中文）、国际法学（中文）、管理科学与工程（管理科学与大数据分析、管理系统工程、社会管理工程、服务科学与创新管理方向）（中文）、环境科学与工程（环境科学、环境工程、环境健康、环境地球化学方向）（中文）、资源与环境（环境工程、安全工程、地质工程、矿业工程方向，专业学位博士）（中文）、地质学（矿物学、岩石学、矿床学，地球化学，古生物学与地层学方向）（中文）、化学（无机化学、有机化学、物理化学方向）（中文）、材料科学与工程（材料化学工程方向）（中文）、软件工程（软件工程技术与人工智能方向）（中文）、电子科学与技术（微电子学与固体电子学方向）（中文）、土木工程（岩土工程、结构工程、桥梁与隧道工程方向）（中文）、机械工程（机械制造及其自动化、机械电子工程、机械设计及理论方向）（中文）、作物学（作物栽培学与耕作学、作物遗传育种方向）（中文）、哲学（中国哲学、科学技术哲学方向）（中文）、物理学（理论物理、凝聚态物理、光学方向）（中文）、软件工程（不区分研究方向，贵州省大数据实验室）（中文）。",
+        "英文授课：生物学（植物学、微生物学、遗传学、生物化学与分子生物学方向）（英文）、生态学（修复生态学方向，生命科学学院）（英文）。",
+        "中文或英文授课：材料科学与工程（材料物理与化学、材料学、材料加工工程方向）（中文或英文）、冶金工程（有色金属冶金、钢铁冶金、冶金工程方向）（中文或英文）、材料与化工（材料工程、化学工程方向，专业学位博士）（中文或英文）、安全科学与工程（开采安全与智能防控、工程爆破安全与防护、工程环境安全与危害控制方向）（中文或英文）、植物保护（植物病理学、农业昆虫与害虫防治、农产品质量安全方向）（中文或英文）、生物学（动物学方向）（中文或英文）、林木遗传育种（中文或英文）、森林培育（中文或英文）、水土保持与荒漠化防治（中文或英文）、生态学（植物生态学、修复生态学方向，林学院）（中文或英文）、畜牧学（动物营养与饲料科学、特种经济动物饲养方向）（中文或英文）、植物保护（农药学、植物调控化学与生物学方向，绿色农药全国重点实验室）（中文或英文）、植物保护（农药学、植物调控化学与生物学方向，中国-斯里兰卡茶叶绿色防控技术联合实验室）（中文或英文）。",
+        "博士目录提示部分专业后期可能调整，须关注最新更新版本；所有信息以中文为准。",
+        "（四）语言项目（非学历）",
+        "汉语进修项目（中文授课，非学历）：2026年秋季指南与2027年春季指南均有招生。2026年秋季指南未写分级课程名单；申请者已有HSK成绩的，须上传HSK成绩报告以便分班。学习期限、每周课时在2026年秋季指南中未公开。"
+      ]
+    },
+    {
+      "t": "四、费用",
+      "p": [
+        "本科（2027年目录，元/学年/人）：人文、法学、经济、管理等中文授课专业14000元；理工、农学等中文授课专业15500元；音乐、美术、药学等专业21000元；化学生物学、动物医学中文授课15500元、英文授课21500元；机械设计制造及其自动化（中外合作办学）、化学工程与工艺（中外合作办学）、环境科学（中外合作办学）60000元，只招收自费学生。",
+        "硕士：2027年硕士学费未公开核实（硕士目录附件未能读取）。",
+        "博士（2027年目录，元/学年/人）：法学、管理学、哲学等中文授课22000元；理工、农学等中文授课24500元；生物学、生态学英文授课32500元；中文或英文授课专业中文授课24500元、英文授课32500元。",
+        "汉语进修项目（2027年春季指南，附件已核实）：学费5000元/学期；注册费400元；保险400元/学期；住宿250–500元/月/床。",
+        "汉语进修项目（2026年秋季指南）：学费6000元/学期、11000元/学年；注册费500元；医疗保险费400元/学期、800元/学年。",
+        "注册费与保险（学历项目）：2026年贵州大学留学生奖学金办法写明该奖学金不包含800元/年的综合保险费及500元新生注册费，学生须于注册时自行缴纳；自费学历生注册费、保险费的2027年标准未单独公开核实。",
+        "住宿费：2027年春季汉语进修指南为250–500元/月/床；2026年秋季汉语进修指南列有房型及收费标准表，本次整理未能读取表中具体数字。",
+        "申请费：本次读取的官网简章未写单独申请费金额，未公开。"
+      ]
+    },
+    {
+      "t": "五、奖学金",
+      "p": [
+        "中国政府奖学金“高水平研究生”项目（2026/2027学年口径）：面向硕士、博士，免注册费与学费，提供免费校内住宿、留学生综合医疗保险，生活费硕士3000元/月、博士3500元/月；硕士资助3年、博士资助4年；留学项目类别为B类，贵州大学机构代码10657。2027-2028学年申请截止2026年12月15日（已过期）；该学年资助标准未在下文更新，以2027-2028学年指南为准。",
+        "中国政府奖学金东盟国家项目（部省共设，2026年口径）：主要面向东盟国家及“一带一路”共建国家优秀国际学生，本科、硕士、博士均可申请；免注册费与学费，提供免费校内住宿、留学生综合医疗保险，生活费本科2500元/月、硕士3000元/月、博士3500元/月；本科资助4年、硕士3年、博士4年，中文水平未达到专业学习要求者可视情况安排中文补习，资助期限延长一年；类别B类，机构代码10657。",
+        "中国政府奖学金“丝绸之路”项目（2026年口径）：主要面向斯里兰卡、巴基斯坦、伊朗、埃及、泰国、俄罗斯籍申请者，硕士、博士；免注册费与学费，提供免费校内住宿、留学生综合医疗保险，生活费硕士3000元/月、博士3500元/月；资助专业为植物保护（博士、硕士）、资源利用与植物保护（硕士）、茶学（硕士），授课语言中文/英文；类别B类，机构代码10657。",
+        "贵州大学留学生奖学金（2026年口径）：本科、硕士、博士；免学费，提供免费校内住宿；不包含体检费、签证办理费、800元/年综合保险费及500元新生注册费；原则上覆盖正常修业年限，下一年度是否继续享有由年度评审确定；2026年全英文授课本科招收计算机科学与技术、化学生物学、动物医学（该名单为2026年口径，与2027年本科目录名单不完全一致，2027年以2027年目录为准）。",
+        "国际中文教师奖学金（2026年口径）：全额奖学金，免注册费及学费，提供免费校内住宿、留学生综合医疗保险；国际中文教育专业硕士生活费3000元/月（学习期限3年，生活费资助期限2年），一学年与一学期研修生2500元/月；类别包括国际中文教育硕士、一学年研修生（汉语言文学、汉语研修）、一学期研修生（国际中文教育、太极文化，可2026年9月或2027年3月入学）、四周研修生（汉语研修、中医、太极文化等）。"
+      ]
+    },
+    {
+      "t": "六、申请资格",
+      "p": [
+        "学历项目通用（以2026年贵州大学留学生奖学金办法与各奖学金指南为准）：非中国籍公民，身心健康。本科申请者应具有高中毕业或同等学历，学习成绩优秀，年龄不超过25周岁；硕士申请者应具有学士学位或同等学历，学习成绩优秀，年龄不超过35周岁；博士申请者应具有硕士学位或同等学历，学习成绩优秀，年龄不超过40周岁。",
+        "语言要求：申请中文授课本科、硕士、博士者，须提供有效期内HSK4级230分以上成绩报告，成绩优秀者优先；本科申请者可提供含中文科目成绩的CSCA成绩单作为语言支撑；曾使用中文为教学语言获得中国高校学位者，无须提供HSK证明。2027年本科目录另注明汉语言文学、新闻学须HSK5级230分以上。申请英文授课者应提供托福、雅思等语言证明，中国政府奖学金指南要求托福80分或雅思6.0分，并接受贵州大学英语水平测试；曾使用英文为教学语言获得最高学位者须提供英文授课证明。",
+        "成绩要求：中国政府奖学金各项目要求申请者最高学历阶段累计平均成绩（CGPA）或平均成绩（GPA）不低于78%。",
+        "本科CSCA：本科申请者须参加来华留学本科入学学业水平测试（CSCA）并取得成绩，科目按2027年本科目录逐专业确定。",
+        "汉语进修项目（2026年秋季指南）：持有外国有效护照的非中国籍公民，符合《中华人民共和国国籍法》及教育部教外函〔2020〕12号文等规定；身心健康，品行端正，无违纪行为，对中国友好，举止得体，无治安处罚记录和犯罪行为；年龄16周岁到35周岁之间。",
+        "国际中文教师奖学金（2026年）：非中国籍人士，对华友好，无违法犯罪记录；身心健康，品学兼优；有志于从事中文教育、教学及相关工作；年龄16至35周岁（以2026年9月1日计），在职中文教师放宽至45周岁。国际中文教育硕士须具有大学本科学历、HSK5级210分、HSKK中级60分；一学年研修生汉语言文学须HSK4级180分、HSKK中级60分，汉语研修须HSK3级210分；一学期研修生国际中文教育须HSK3级180分并具有HSKK成绩，太极文化须具有HSK成绩。"
+      ]
+    },
+    {
+      "t": "七、申请材料",
+      "p": [
+        "学历项目（以2026年贵州大学留学生奖学金办法为准，各奖学金项目另有增减）：护照首页（有效期应覆盖学习期限，在中国申请者另交签证页或居留许可页及入境章页）；经公证的最高学历证明（在校学生交预计毕业证明或在读证明）；经公证的最高学历成绩单（由教务处、研究生院或学生管理部门开具并盖章，中/英文以外语种另附公证英文翻译件）；本科生CSCA正式成绩单（须含所申请专业全部指定科目）；《外国人体格检查表》（按表内项目检查，缺项、未贴照片或照片未盖骑缝章、无医师和医院签字盖章者无效，检查结果有效期6个月）；资金资助证明（银行资金证明，至少人民币2万元/年或等额资金证明）；无犯罪记录证明（通常为提交申请之日前6个月以内）；语言能力证明（HSK成绩报告或雅思、托福等成绩单）；推荐信（本科两名教师，硕士、博士两名副教授或教授）；导师接收函（硕士、博士必须提供，通过专业学院评审后下发模板）；自我介绍视频（1至3分钟，使用申请语言），硕士、博士另交来华学习计划（使用申请语言）；未满18周岁者交在华法定监护人相关法律文件。",
+        "中国政府奖学金项目另须：《中国政府奖学金申请表》、来华学习计划（中/英文1000字以上，博士须中方导师签字）、推荐信（本科两名教师，硕士、博士两名教授或副教授）、已发表文章或研究成果证明（博士必传，本科、硕士选传）；通过面试审核后取得的《贵州大学中国政府奖学金国际学生导师接收函》须提交至中国政府奖学金来华留学管理信息系统。",
+        "汉语进修项目（2026年秋季指南）：护照首页（有效期覆盖学习期限）；经公证的最高学历证明（在校学生交预计毕业证明或在学证明）；经公证的最高学历成绩单；《外国人体格检查表》（有效期6个月）；资金资助证明（至少人民币2万元/年或等额资金证明）或《经济担保证明》；无犯罪记录证明（通常为提交申请之日前6个月以内）；语言能力证明（已有HSK成绩必须上传成绩报告以便分班）；未满18周岁者交在华法定监护人相关法律文件。",
+        "国际中文教师奖学金（2026年）：电子照片、护照照片页扫描件、HSK及HSKK成绩报告扫描件（两年有效期内）、推荐机构负责人签发的推荐信（在职汉语教师另交在职证明和推荐信）、最高学历证明（毕业预期证明）和在校学习成绩单、国际中文教育专业硕士两名副教授以上职称导师推荐信、个人签名扫描件、无犯罪记录证明（仅上传贵州大学平台）、体检报告（仅上传贵州大学平台）。"
+      ]
+    },
+    {
+      "t": "八、申请流程",
+      "p": [
+        "学历项目与贵州大学留学生奖学金：1.本科生参加CSCA测试并取得成绩；2.在贵州大学国际学生服务平台注册账号，登录后选择“在线申请→贵州大学留学生奖学金→选择学生类别→选择授课语言及专业学院→选择专业及研究方向”，选择1个专业志愿，填写申请并上传材料，点击“提交”；3.接受专业学院复审或参加面试，硕士、博士通过评审后取得导师接收函模板；4.在平台查询录取结果，按录取通知书规定时间报到注册，报到时核验最高学历证书及成绩单原件、《外国人体格检查表》、无犯罪证明、语言水平证明原件。",
+        "中国政府奖学金项目：1.在贵州大学国际学生服务平台注册，选择“在线申请→中国政府奖学金→选择授课语言及专业学院→选择专业及研究方向”，选择1个专业志愿，填写申请并上传材料，点击“提交”；2.参加专业学院面试，审核通过后取得导师接收函；3.在中国政府奖学金来华留学管理信息系统注册填报，留学项目类别选B类，贵州大学机构代码10657，上传材料并点击“提交”；4.在该系统查询录取结果，按规定时间报到注册。",
+        "汉语进修项目：1.在贵州大学国际学生服务平台注册账号；2.登录后选择“在线申请→个人自费（汉语进修生）”，填写申请并上传材料；3.材料上传完成后点击“提交”。",
+        "国际中文教师奖学金：1.在中外语言交流合作中心网站国际中文教师奖学金板块及贵州大学国际学生服务平台同时注册账号，填写信息并上传材料，第一志愿选贵州大学；2.请推荐机构审核并在奖学金系统中推荐；3.贵州大学及教育部中外语言交流合作中心评审，在奖学金报名系统关注结果。",
+        "申请平台：<a href=\"https://gzu.at0086.cn/StuApplication/Login.aspx\" target=\"_blank\" rel=\"noopener\">https://gzu.at0086.cn/StuApplication/Login.aspx</a>"
+      ]
+    },
+    {
+      "t": "九、联系方式",
+      "p": [
+        "地址：中国·贵州·贵阳·花溪·贵州大学西校区·国际教育学院",
+        "电话：+86 (851) 83627738；+86 (851) 88292749",
+        "电子邮箱：cie@gzu.edu.cn",
+        "网址：<a href=\"http://cie.gzu.edu.cn\" target=\"_blank\" rel=\"noopener\">http://cie.gzu.edu.cn</a>"
+      ]
+    },
+    {
+      "t": "十、来源",
+      "p": [
+        "说明：2027年春季汉语进修申请截止2026年12月15日（已截止）、学费5000元/学期、注册费400元、保险400元/学期、住宿250–500元/月/床，已在官网2027年春季指南附件原文核实；中国政府奖学金高水平研究生2027-2028学年申请截止2026年12月15日（已过期）；2026年秋季汉语进修学费6000元/学期、注册费500元、保险400元/学期、邮箱cie@gzu.edu.cn已在2026年秋季指南官网原文核实。"
+      ],
+      "links": [
+        {
+          "kind": "招生简章 / 官网来源",
+          "label": "贵州大学2027年国际学生招生本科专业目录（2027年）",
+          "url": "https://cie.gzu.edu.cn/_upload/article/files/4d/dc/1f6512214fbb81487f904e68e648/bb1e21fe-79ae-4280-bea7-c125fd89fb0d.pdf"
+        },
+        {
+          "kind": "招生简章 / 官网来源",
+          "label": "贵州大学2027年国际学生招生硕士专业目录（2027年，官网文章页，附件本次未能读取）",
+          "url": "https://cie.gzu.edu.cn/2026/1016/c8268a280840/pagem.htm"
+        },
+        {
+          "kind": "招生简章 / 官网来源",
+          "label": "贵州大学2027年国际学生招生博士专业目录（2027年）",
+          "url": "https://cie.gzu.edu.cn/_upload/article/files/eb/fa/e0a0a01f4fb993869bc70c6d75d5/0e3b51b0-bafa-4be9-8940-469a8c6d9a7c.pdf"
+        },
+        {
+          "kind": "招生简章 / 官网来源",
+          "label": "贵州大学2027年春季学期国际学生汉语进修项目（非学历）申请指南（2027年春季，官网文章页）",
+          "url": "https://cie.gzu.edu.cn/2026/1116/c8268a282282/pagem.htm"
+        },
+        {
+          "kind": "招生简章 / 官网来源",
+          "label": "贵州大学2027年春季学期国际学生汉语进修项目（非学历）申请指南附件（2027年春季，申请截止2026年12月15日）",
+          "url": "https://cie.gzu.edu.cn/_upload/article/files/52/72/a641ad694d8fb6ad624ea6d35f31/adab2576-5bf2-472a-97ea-5b4469ec7929.pdf"
+        },
+        {
+          "kind": "招生简章 / 官网来源",
+          "label": "贵州大学2027-2028学年中国政府奖学金高水平研究生申请指南（2027-2028学年，申请截止2026年12月15日，已过期）",
+          "url": "https://cie.gzu.edu.cn/2026/1021/c8268a281076/pagem.htm"
+        },
+        {
+          "kind": "招生简章 / 官网来源",
+          "label": "贵州大学2026年国际学生本科生项目招生简章（2026年，官网文章页，附件本次未能读取）",
+          "url": "https://cie.gzu.edu.cn/2025/1128/c8268a262404/pagem.htm"
+        },
+        {
+          "kind": "招生简章 / 官网来源",
+          "label": "贵州大学2026年秋季学期国际学生汉语进修项目（非学历）申请指南（2026年秋季）",
+          "url": "https://cie.gzu.edu.cn/_upload/article/files/09/31/cacebf7b48e590aed030a5b251f5/3518dffb-c3f7-478b-b932-8f3f40274ea4.pdf"
+        },
+        {
+          "kind": "招生简章 / 官网来源",
+          "label": "贵州大学2026/2027学年中国政府奖学金“高水平研究生”项目申请指南（2026/2027学年）",
+          "url": "https://cie.gzu.edu.cn/_upload/article/files/4e/7e/ebc2321549c3958f6a77631ed92a/4b4c0817-8be4-4d64-8fff-a3ac249f6e4e.pdf"
+        },
+        {
+          "kind": "招生简章 / 官网来源",
+          "label": "贵州大学2026年中国政府奖学金东盟国家项目（部省共设）申请指南（2026年）",
+          "url": "https://cie.gzu.edu.cn/_upload/article/files/9e/4a/db949f4d4d6cb677cf5f038fd894/93e5b660-9f03-47b7-82ff-75f47ff1c43f.pdf"
+        },
+        {
+          "kind": "招生简章 / 官网来源",
+          "label": "贵州大学2026年中国政府奖学金“丝绸之路”项目申请指南（2026年）",
+          "url": "https://cie.gzu.edu.cn/_upload/article/files/e8/e7/ba54a7c04f08be6e4611f56ebb14/ff990fcd-846a-48bd-ba2e-244b267e8593.pdf"
+        },
+        {
+          "kind": "招生简章 / 官网来源",
+          "label": "2026年贵州大学留学生奖学金申请办法（2026年）",
+          "url": "https://cie.gzu.edu.cn/_upload/article/files/7c/2a/7c3103f34295b48474f8e1388ccc/4b41329f-7190-4965-9e01-f1cf836723a2.pdf"
+        },
+        {
+          "kind": "招生简章 / 官网来源",
+          "label": "贵州大学2026年国际中文教师奖学金申请指南（2026年）",
+          "url": "https://cie.gzu.edu.cn/_upload/article/files/f1/e3/b35c020d43d1b9555b3f35fee500/e177e925-fd51-47d7-ae2f-5bfe993c60b0.pdf"
+        }
+      ]
+    }
+  ]
+},
+anhui: {
+  "name": "安徽师范大学",
+  "city": "芜湖",
+  "meta": "公办综合性大学 · 本科 / 硕士 / 博士 / 汉语进修",
+  "intro": "春季 3 月和秋季 9 月均招生：学历项目 2026 年指南分春季、秋季两期申请，语言项目春季、秋季均入学。",
+  "srcNote": "来源：《2026 Application Guide for International Students》、国际教育学院非学历简章（官网未标注年份）、2026/2027 学年“丝绸之路”简章、“高水平研究生”指南。无 2027 年通用学历简章，2027 年通用节点未公开；汉语进修学费两口径并列（非学历简章 4,000 元/学期与 2026 年指南 15,000 元/学年），官网未说明以哪一口径为准，须向校方确认。",
+  "sections": [
+    {
+      "t": "一、学校基本信息",
+      "p": [
+        "安徽师范大学创建于1928年，是安徽省建校最早的高等学府，位于安徽省芜湖市，毗邻上海和南京。学校是安徽省人民政府与教育部共建高校、安徽省重点综合性大学，具有学士、硕士、博士完整人才培养体系。2026年国际学生申请指南载：本科专业89个、硕士学位授权一级学科30个、博士学位授权一级学科12个，在校本科生约35,100人、研究生约9,600人，教职工约2,800人，其中教授、副教授1,000余人。学校是全国首批获准招收中国政府奖学金留学生的高校之一，也是国家华文教育基地、安徽省国际交流合作基地、安徽省汉语国际推广中心、中国汉语水平考试（HSK）网络考点。自1985年以来，学校先后培养来自60多个国家和地区的来华留学生5,000余人次。国际教育学院非学历简章另载：学校1986年开始招收自费国际学生，1988年开始招收中国政府奖学金国际学生；国际教育学院现有专职教师18人。安徽师范大学受理机构编号（CSC机构代码）：10370。注：官网未找到2027年通用国际学生招生简章，下文通用学历与费用信息以官网2026年指南为准，2027年口径未公开；非学历简章官网未标注年份；“高水平研究生”项目指南以2027年3月20日为截止日期。"
+      ]
+    },
+    {
+      "t": "二、申请时间",
+      "p": [
+        "学历项目（2026年指南，通用申请期，含春季与秋季入学）：",
+        "秋季入学：申请开放2025年10月31日，申请截止2026年6月20日。报到日期：具体日期未公开，按录取通知指定日期报到，逾期两周未报到且未事先说明视为放弃入学资格。",
+        "春季入学：申请开放2025年10月31日，申请截止2026年2月10日。报到日期：具体日期未公开，按录取通知指定日期报到，逾期两周未报到且未事先说明视为放弃入学资格。",
+        "2027年学历项目申请开放、截止和报到日期：未公开。",
+        "语言项目春季3月入学（国际教育学院非学历简章，官网未标注年份）：申请一般为每年11月至次年2月，3月入学；具体开放日、截止日未公开。报到日期：具体日期未公开，以录取通知书所载时间为准。团体班、短期项目和校际交流项目按合作方要求和教学安排确定，申请和审核一般在项目开始前30天完成。",
+        "语言项目秋季9月入学（国际教育学院非学历简章，官网未标注年份）：申请一般为每年4月至7月，9月入学；具体开放日、截止日未公开。报到日期：具体日期未公开，以录取通知书所载时间为准。团体班、短期项目和校际交流项目按合作方要求和教学安排确定，申请和审核一般在项目开始前30天完成。",
+        "奖学金项目申请时间：",
+        "“高水平研究生”项目（中国政府奖学金，硕士/博士）：截止2027年3月20日；开放日期未公开；报到日期未公开，按规定日期报到，逾期两周未报到视为自动放弃入学资格。",
+        "2026/2027学年“丝绸之路”中国政府奖学金项目（硕士/博士）：即日起至2026年5月17日截止；开放具体日期未公开（简章只写“即日起”）；报到日期未公开。",
+        "安徽师范大学国际学生奖学金：每年6月初进行遴选；申请开放和截止具体日期未公开。"
+      ]
+    },
+    {
+      "t": "三、招生专业与项目（专业名称＋授课语言）",
+      "p": [
+        "以下学历专业名单出自官网《2026 Application Guide for International Students》（2026年国际学生申请指南），专业英文名称为简章原文，括号内为中文译名；学制和入学语言要求一并列出。",
+        "非学历项目（2026年指南）：Chinese（汉语）—中文授课，学制1.0年/0.5年，无入学语言要求。",
+        "本科（4年，中文授课，入学要求HSK4及CSCA成绩单，毕业要求HSK5）：",
+        "Chinese Language（汉语言）—中文授课；",
+        "Economics（经济学）—中文授课；",
+        "Accounting（会计学）—中文授课；",
+        "Financial Management（财务管理）—中文授课；",
+        "Supply Chain Management（供应链管理）—中文授课；",
+        "Advertising（广告学）—中文授课；",
+        "Internet and New Media（网络与新媒体）—中文授课；",
+        "Journalism（新闻学）—中文授课；",
+        "Film and Television Production（影视制作）—中文授课。",
+        "硕士中文授课（除工商管理2.5年外均为3年）：",
+        "Curriculum and Pedagogy（课程与教学论）—中文授课，入学HSK4、毕业HSK5；",
+        "International Chinese Education（国际中文教育）—中文授课，入学HSK4、毕业HSK5；",
+        "Subject Pedagogy (Chinese Language)（学科教学·语文）—中文授课，入学HSK6、毕业HSK6；",
+        "Chinese Language and Literature（中国语言文学）—中文授课，入学HSK4、毕业HSK5；",
+        "Business Administration（工商管理，2.5年）—中文授课，入学HSK4、毕业HSK5；",
+        "Theoretical Economics（理论经济学）—中文授课，入学HSK4、毕业HSK5；",
+        "Finance（金融）—中文授课，入学HSK4、毕业HSK5；",
+        "Accounting（会计）—中文授课，入学HSK4、毕业HSK5；",
+        "Digital Economy（数字经济）—中文授课，入学HSK4、毕业HSK5；",
+        "Chinese History（中国史）—中文授课，入学HSK4，非英语母语者另需IELTS 6.0，毕业HSK5；",
+        "Psychological Science（心理学）—中文授课，入学HSK6、毕业HSK6；",
+        "Education（教育学）—中文授课，入学HSK6、毕业HSK6；",
+        "Sports Science（体育学）—中文授课，入学HSK4，非英语母语者另需IELTS 6.0，毕业HSK5；",
+        "Journalism and Communication（新闻传播学）—中文授课，入学HSK4、毕业HSK5；",
+        "Drama and film（戏剧与影视）—中文授课，入学HSK4、毕业HSK5；",
+        "Computer Science and Technology（计算机科学与技术）—中文授课，入学HSK4并须达到教育部规定的英语水平要求，毕业HSK5；",
+        "Cyberspace Security（网络空间安全）—中文授课，入学HSK4并须达到教育部规定的英语水平要求，毕业HSK5。",
+        "硕士英文授课（3年）：",
+        "Foreign Language and Literature（外国语言文学）—英文授课，入学HSK4并须具备英语听说读写能力，毕业HSK4；",
+        "Translation（翻译）—英文授课，入学HSK4并须具备英语听说读写能力，毕业HSK4；",
+        "Physics（物理学）—英文授课，非英语母语者入学IELTS 6.0，毕业HSK3；",
+        "Chemistry（化学）—英文授课，入学英语水平须达到教育部规定要求，毕业HSK3；",
+        "Environmental Science and Engineering（环境科学与工程）—英文授课，入学英语水平须达到教育部规定要求，毕业HSK3；",
+        "Ecology（生态学）—英文授课，入学英语水平须达到教育部规定要求，毕业HSK3。",
+        "博士中文授课（3年）：",
+        "Chinese Language and Literature（中国语言文学）—中文授课，入学HSK4、毕业HSK5；",
+        "Chinese History（中国史）—中文授课，入学HSK4，非英语母语者另需IELTS 6.0，毕业HSK5；",
+        "World History（世界史）—中文授课，入学HSK4，非英语母语者另需IELTS 6.0，毕业HSK5；",
+        "Education（教育学）—中文授课，入学HSK6、毕业HSK6；",
+        "Sports Science（体育学）—中文授课，入学HSK4，非英语母语者另需IELTS 6.0，毕业HSK5；",
+        "Cultural Communication（文化传播）—中文授课，入学HSK4并须具备英语听说读写能力，毕业HSK5；",
+        "Artificial Intelligence（人工智能）—中文授课，入学HSK4并须达到教育部规定的英语水平要求，毕业HSK5。",
+        "博士英文授课（3年）：",
+        "Physics（物理学）—英文授课，非英语母语者入学IELTS 6.0，毕业HSK3；",
+        "Chemistry（化学）—英文授课，入学英语水平须达到教育部规定要求，毕业HSK3；",
+        "Biology（生物学）—英文授课，入学英语水平须达到教育部规定要求，毕业HSK3；",
+        "Ecology（生态学）—英文授课，入学英语水平须达到教育部规定要求，毕业HSK3。",
+        "语言及非学历项目（国际教育学院非学历简章，官网未标注年份）：",
+        "汉语进修生项目（Chinese-Language Visiting Student Program）—中文授课，语言与文化课程结合，结业发结业证书，学制灵活，可团体申请，结业后可继续攻读预科或学历项目；春季3月入学、秋季9月入学。",
+        "CSCA预科项目（CSCA Preparation Program）—中文授课，核心课程含文科汉语、中文授课数学等基础课程，可团体申请，通过预科考核者可优先录取为安徽师范大学本科生；春季3月入学、秋季9月入学（简章按春季、秋季学期统一写明申请与入学时间）。",
+        "短期汉语进修生、汉语进修团体班、CSCA预科团体班—中文授课，费用见下。",
+        "奖学金项目专业：",
+        "2026/2027学年“丝绸之路”中国政府奖学金项目（硕士3年、博士3年，英文授课）：Chemistry（化学）—英文授课；Ecology（生态学）—英文授课；Biology（生物学）—英文授课；Physics（物理学）—英文授课；Geography（地理学）—英文授课。注：专业最终名称以教育部最终批准和录取通知书为准。",
+        "“高水平研究生”项目：指南未列具体专业名单，未公开。"
+      ]
+    },
+    {
+      "t": "四、费用",
+      "p": [
+        "报名费（申请费）：400元/人（2026年指南；“丝绸之路”项目简章亦载报名费400元，通过面试后在线支付，无论最终是否入学不予退还）。非学历简章未公开报名费。",
+        "学费（2026年指南，按学年）：本科15,000元/学年；硕士15,000元/学年，其中Finance（金融）硕士18,000元/学年；博士25,000元/学年；非学历生15,000元/学年。",
+        "学费口径不一致，须并列注意：汉语进修学费有两口径。其一，国际交流与合作处《2026 Application Guide for International Students》（2026年指南）载非学历生15,000元/学年，学制1.0年/0.5年，未写只读一学期（0.5年）是否按7,500元收取。其二，国际教育学院《Admission Brochure for Non-degree International Students》（非学历国际学生招生简章，官网未标注年份）载汉语进修生4,000元/学期。两口径不一致，官网未说明以哪一口径为准，2027年春季只读一学期的最终收费标准未公开，须向校方确认后再报价。",
+        "非学历其他学费（国际教育学院非学历简章，官网未标注年份）：汉语进修生（团体申请，40—50人/班）3,000元/学期；短期汉语进修生（10—50人/班）400元/周；CSCA汉语预科生（10—30人/班）5,000元/学期；CSCA预科生（团体申请，30—40人/班）4,000元/学期。汉语进修生常规班为10—30人/班。",
+        "住宿费：2026年指南载四人间1,000元/学年，双人间1,200元/学年（仅限博士生）；国际教育学院非学历简章载四人间500元/学期。两口径折算一致（500元/学期×2学期＝1,000元/学年），双人间非学历简章未公开。",
+        "保险费口径不一致：2026年指南载800元/年；国际教育学院非学历简章载500元/学期。两口径不一致，官网未说明以哪一口径为准。",
+        "体检费：约400元/次（国际教育学院非学历简章）；2026年指南未公开体检费。体检费由申请人办理手续时直接向有关机构缴纳。",
+        "签证费：400元/学期（国际教育学院非学历简章）；2026年指南未公开签证费。签证费由申请人办理手续时直接向有关机构缴纳。",
+        "教材费：按专业不同收取（2026年指南），具体金额未公开；非学历简章未公开教材费。",
+        "按非学历简章口径测算一学期汉语进修合计约5,800元（学费4,000元＋住宿500元＋保险500元＋体检约400元＋签证400元），此为按简章数字相加的测算，不是官网公布的打包价，且与2026年指南15,000元/学年口径冲突，未经校方确认不得作为最终报价。"
+      ]
+    },
+    {
+      "t": "五、奖学金",
+      "p": [
+        "安徽师范大学国际学生奖学金（2026年指南）：面向新录取的自费学历国际学生，每年6月初按学业成绩遴选；资助年限本科4年、研究生3年；标准为本科20,000元/人/学年、硕士30,000元/人/学年、博士50,000元/人/学年；学业表现满意可逐年续评。申请开放、截止具体日期未公开。",
+        "“高水平研究生”项目（中国政府奖学金，硕士/博士）：免学费、免住宿费、免综合医疗保险费，生活费硕士3,000元/月、博士3,500元/月；截止2027年3月20日；须提交导师接收函；具体专业名单未公开。",
+        "2026/2027学年“丝绸之路”中国政府奖学金项目（硕士/博士，英文授课）：免学费、提供免费宿舍或发放住宿补贴、提供生活费、综合医疗保险（生活费具体金额未公开）；截止2026年5月17日；限俄罗斯、巴基斯坦、孟加拉国、韩国、越南、泰国、马来西亚、印度尼西亚、摩洛哥、萨尔瓦多籍公民申请；专业为化学、生态学、生物学、物理学、地理学，英文授课，硕士和博士学制均为3年。",
+        "其他奖学金（2026年指南仅列名称和链接，细节未公开）：中国政府奖学金、国际中文教师奖学金。"
+      ]
+    },
+    {
+      "t": "六、申请资格",
+      "p": [
+        "通用资格（2026年指南及“高水平研究生”指南）：非中国籍公民，年满18周岁，身心健康，无犯罪记录。",
+        "学历要求：本科申请人须具有高中毕业证书；硕士申请人须具有学士学位证书；博士申请人须具有硕士学位证书。中文水平未达要求者可先申请汉语预科学习；部分英文授课专业不要求HSK证书。各专业入学和毕业语言要求见。",
+        "非学历资格（国际教育学院非学历简章，官网未标注年份）：持有效外国普通护照的非中国籍公民，年满18周岁；高中毕业或以上学历，预科申请人须提交学历材料，汉语进修生申请人免交学历材料；身心健康，对华友好，品行端正，无犯罪记录。",
+        "“丝绸之路”项目资格（2026/2027学年）：俄罗斯、巴基斯坦、孟加拉国、韩国、越南、泰国、马来西亚、印度尼西亚、摩洛哥、萨尔瓦多籍公民，身体健康，无犯罪记录，符合《中华人民共和国国籍法》相关规定，持外国有效普通护照；申请时未获得任何其他中国政府等各类奖学金资助；硕士申请人应具有学士学位或同等学历、成绩优良、年龄不超过35岁；博士申请人应具有硕士学位或同等学历、成绩优异、年龄不超过40岁；非英语母语者申请英文授课项目须提交雅思6.0分以上或托福网考80分以上或同等水平成绩单，或原大学出具的前序学位课程以英语授课的证明文件；应届毕业生须在2026年入学报到前取得相应学历学位证书，否则录取及奖学金资格自动失效；须具备较好的专业基础和学术能力。"
+      ]
+    },
+    {
+      "t": "七、申请材料",
+      "p": [
+        "学历项目本科（2026年指南）：1.护照复印件；2.申请表；3.高中成绩单；4.体检报告；5.无犯罪记录证明；6.经济担保证明；7.CSCA成绩单。",
+        "学历项目硕士/博士（2026年指南）：1.护照复印件；2.申请表；3.本科成绩单（硕士申请人）/硕士成绩单（博士申请人）；4.2封推荐信；5.研究计划；6.体检报告；7.无犯罪记录证明；8.经济担保证明。学历要求为学士学位证书（硕士）/硕士学位证书（博士）。",
+        "“高水平研究生”项目（硕士/博士）另须：导师接收函、《中国政府奖学金申请表》，其余材料同硕士/博士清单（护照复印件、申请表、成绩单、2封推荐信、研究计划、体检报告、无犯罪证明、资金担保证明）。",
+        "“丝绸之路”项目：申请材料详见2026年指南页面（链接见），简章本身未另列清单。",
+        "非学历项目（国际教育学院非学历简章，官网未标注年份）：1.有效普通护照扫描件，如已持有中国签证或居留许可一并提交复印件；2.白底电子证件照（文件大小100KB—500KB）；3.高中（或以上）毕业证书及成绩单，应届毕业生可提交预毕业证明，预科申请人必须提交；4.外国人体格检查记录表；5.无犯罪记录证明；6.既往汉语学习证明、HSK证书或汉语水平报告，如无须在提交时明确说明。所有申请材料须真实有效，弄虚作假由申请人承担全部责任。"
+      ]
+    },
+    {
+      "t": "八、申请流程",
+      "p": [
+        "学历项目（2026年指南）：",
+        "1.在线申请：登录安徽师范大学留学生在线申请系统 <a href=\"http://ciezs.ahnu.edu.cn/login\" target=\"_blank\" rel=\"noopener\">http://ciezs.ahnu.edu.cn/login</a> 完成申请；中国政府奖学金申请人另须登录中国政府奖学金来华留学管理信息系统 <a href=\"https://studyinchina.csc.edu.cn\" target=\"_blank\" rel=\"noopener\">https://studyinchina.csc.edu.cn</a> 申请，安徽师范大学机构代码10370。",
+        "2.审核与面试：学校审核全部申请材料并组织线上面试，结果通过申请系统站内信和邮件通知。",
+        "3.预录取与缴费：预录取通知通过申请系统发放，收到后缴纳报名费；缴费完成后发放正式录取通知书；收到录取通知书后缴纳学费和住宿费。",
+        "4.签证与报到：缴费确认后通过邮件发送签证办理材料；按指定日期报到注册，逾期两周未报到且未事先说明视为放弃入学资格。",
+        "“丝绸之路”项目（2026/2027学年）：",
+        "1.登录安徽师范大学留学生在线申请系统 <a href=\"http://ciezs.ahnu.edu.cn/login\" target=\"_blank\" rel=\"noopener\">http://ciezs.ahnu.edu.cn/login</a>。",
+        "2.选择对应学历项目，经费来源勾选“中国政府奖学金B”。",
+        "3.上传所需材料。",
+        "4.学校初审，通过者参加在线面试。",
+        "5.通过面试者在线支付报名费400元，方能获得最终正式录取通知书，报名费不予退还。",
+        "6.学校确定推荐人选，获推荐资格的学生登录中国政府奖学金来华留学管理信息系统 <a href=\"https://studyinchina.csc.edu.cn\" target=\"_blank\" rel=\"noopener\">https://studyinchina.csc.edu.cn</a> 上传预录取通知书及相关材料。",
+        "7.未获学校推荐资格的申请者默认转为其他类型奖学金项目或自费项目。",
+        "8.CSC最终审核，评审合格后方可获得中国政府奖学金资助，学校在CSC下发批复后向奖学金获得者发放录取材料。",
+        "“高水平研究生”项目：",
+        "1.登录安徽师范大学报名系统 ciezs.ahnu.edu.cn/login 完成在线申请，CSC申请人另需登录 studyinchina.csc.edu.cn，机构代码10370。",
+        "2.学校审核申请材料并组织线上面试，结果通过系统站内信和邮件通知。",
+        "3.学校通过系统站内信发送录取通知书。",
+        "4.学校通过邮箱发送签证办理材料，按规定日期报到注册，逾期两周未报到视为自动放弃入学资格。",
+        "非学历项目（国际教育学院非学历简章，官网未标注年份）：",
+        "1.登录 <a href=\"https://ykzs.ahnu.edu.cn/\" target=\"_blank\" rel=\"noopener\">https://ykzs.ahnu.edu.cn/</a> 提交申请。",
+        "2.关注学院网站通知，按安排参加在线录取面试。",
+        "3.通过面试后收到正式录取通知书。",
+        "4.按学习期限一次性向学校缴纳学费/培训费、住宿费和保险费；体检费和签证费办理手续时直接向有关机构缴纳。",
+        "5.缴费后领取JW202表，申请学生签证入境。"
+      ]
+    },
+    {
+      "t": "九、联系方式",
+      "p": [
+        "国际交流与合作处（2026年指南）：地址：中国安徽省芜湖市九华南路189号，邮编241002；联系人：Mr. Jiashen Zheng、Ms. Man Yu；电话：+86-553-3869406；邮箱：ahnuliuban@163.com；网址：<a href=\"https://global.ahnu.edu.cn/；微信公众号：安徽师大Global\" target=\"_blank\" rel=\"noopener\">https://global.ahnu.edu.cn/；微信公众号：安徽师大Global</a>。",
+        "留学生管理办公室（2026/2027学年“丝绸之路”简章）：地址：中国安徽省芜湖市九华南路189号安徽师范大学花津校区国际交流与合作处留学生管理办公室；联系人：于曼；电话：86-553-3869823；邮箱：ahnuliuban@163.com；网址：<a href=\"https://global.ahnu.edu.cn/\" target=\"_blank\" rel=\"noopener\">https://global.ahnu.edu.cn/</a>。",
+        "留学生招生办公室（“高水平研究生”项目指南）：地址：安徽省芜湖市九华南路189号花津校区国际交流与合作处；联系人：于老师；电话：+86-553-3869823；邮箱：zhaosheng@ahnu.edu.cn；网址：global.ahnu.edu.cn。",
+        "国际教育学院非学历项目：联系人：Ms. Yao；电话：0553-3869195；邮箱：AHSDHSK@163.com。",
+        "注：各简章所载电话和邮箱不完全一致（3869406与3869823两个电话，ahnuliuban@163.com、zhaosheng@ahnu.edu.cn、AHSDHSK@163.com三个邮箱），按所申请项目对应的简章联系方式联系。"
+      ]
+    },
+    {
+      "t": "十、来源",
+      "links": [
+        {
+          "kind": "招生简章 / 官网来源",
+          "label": "2026 Application Guide for International Students（2026年国际学生申请指南，国际交流与合作处）",
+          "url": "https://global.ahnu.edu.cn/info/1431/5771.htm"
+        },
+        {
+          "kind": "招生简章 / 官网来源",
+          "label": "Admission Brochure for Non-degree International Students, College of International Education, Anhui Normal University（国际教育学院非学历国际学生招生简章，官网未标注年份）",
+          "url": "https://cie.ahnu.edu.cn/info/1014/20102.htm"
+        },
+        {
+          "kind": "招生简章 / 官网来源",
+          "label": "安徽师范大学2026/2027学年“丝绸之路”中国政府奖学金项目招生简章（国际交流与合作处）",
+          "url": "https://global.ahnu.edu.cn/info/1431/6581.htm"
+        },
+        {
+          "kind": "招生简章 / 官网来源",
+          "label": "安徽师范大学“高水平研究生”项目申请指南（截止2027年3月20日，国际交流与合作处）",
+          "url": "https://global.ahnu.edu.cn/info/1421/7411.htm"
+        }
+      ]
+    }
+  ]
+},
+hengyang: {
+  "name": "衡阳师范学院",
+  "city": "衡阳",
+  "meta": "公办本科院校 · 本科 / 非学历汉语",
+  "intro": "学历项目秋季 9 月入学；非学历汉语语言项目春季 3 月、秋季 9 月均有学期安排。",
+  "srcNote": "来源缺口：学校官网简章原文未找到。本节出自湖南省人民政府英文网站转载的《衡阳师范学院2026年国际学生招生指南》（文末标注来源为学校官网），未经学校官网原文证实；指南只写月日，2027 年是否沿用未公开，春季语言项目开放与截止日期在指南中互相矛盾，须向学校核实。",
+  "sections": [
+    {
+      "t": "一、学校基本信息",
+      "p": [
+        "衡阳师范学院是经教育部批准、湖南省直属的普通全日制公办本科院校，位于湖南省衡阳市，英文名称为Heng Yang Normal University。学校办学地址：东校区为湖南省衡阳市珠晖区衡花路16号，西校区为湖南省衡阳市雁峰区黄白路165号；主管部门为湖南省教育厅，办学层次为本科，院校标识码为4143010546，办学类型为公办普通高校。以上出自学校本科招生信息网《招生章程》（2026年普通高校本科招生适用）。",
+        "2026年国际学生招生指南载：学校办学历史可追溯至1904年创办的湖南官立南路师范学堂；1999年3月经教育部批准，衡阳师范高等专科学校与衡阳教育学院合并组建衡阳师范学院，2001年2月湖南省第三师范学校并入；2018年5月获批硕士学位授予单位。指南载学校有18个学院、51个本科专业、6个一级学科硕士学位授权点、10个硕士专业学位授权点，全日制在校学生26,000人，教职工1,327人，其中教授130人、博士400人；已与13个国家和地区的30所高校建立合作关系，开展联合学位项目和学生交换项目。注：学校2026年本科招生章程载2026年本科招生专业42个，与国际学生指南所载51个本科专业口径不一致，两处数字的统计范围官网未说明。"
+      ]
+    },
+    {
+      "t": "二、申请时间",
+      "p": [
+        "学历项目（本科，秋季9月入学，2026年国际学生招生指南）：申请开放日期未公开；提交申请材料截止日期为常年5月1日；每年9月开学；具体报到日期未公开，以录取通知书所载到校日期为准。春季3月学历入学未公开，指南只写每年9月开学。硕士、博士国际学生项目申请时间未公开，指南招生类别只列本科和非学历汉语教育。",
+        "语言项目春季3月入学（非学历汉语教育，2026年国际学生招生指南）：春季学期为3月至7月。指南原文写申请开始日期为10月8日、提交申请材料截止日期为10月1日，开始日期晚于截止日期，原文日期自相矛盾，正确日期未公开，须向学校核实。报到日期未公开，以录取通知书所载到校日期为准。",
+        "语言项目秋季9月入学（非学历汉语教育，2026年国际学生招生指南）：秋季学期为9月至次年1月；申请开始日期为常年3月1日，提交申请材料截止日期为常年5月1日。报到日期未公开，以录取通知书所载到校日期为准。",
+        "奖学金申请时间：学校奖学金、湖南省“一带一路”项目省级奖学金及其他奖学金的申请开放、截止日期均未公开。"
+      ]
+    },
+    {
+      "t": "三、招生专业与项目（专业名称＋授课语言）",
+      "p": [
+        "本科专业（2026年国际学生招生指南，学制4年；指南未逐专业标注授课语言，授课语言逐项未公开。指南统一规定学位课程汉语水平要求为新HSK4级180分及以上，未达到者须先修读一学期至两学年预科汉语课程）：",
+        "经济与管理学院：国际经济与贸易（International Economy &amp; Trade）—授课语言未公开；电子商务（Electronic Business）—授课语言未公开。",
+        "新闻与传播学院：新闻学（Journalism）—授课语言未公开；广告学（Advertising）—授课语言未公开。",
+        "教育科学学院：学前教育（Preschool Education）—授课语言未公开；应用心理学（Applied Psychology）—授课语言未公开。",
+        "文学院：汉语言文学（Chinese Language &amp; Literature）—授课语言未公开；汉语国际教育（Chinese International Education）—授课语言未公开。",
+        "外国语学院：英语（English）—授课语言未公开；翻译（Translation）—授课语言未公开；商务英语（Business English）—授课语言未公开。",
+        "物理与电子工程学院：物理学（Physics）—授课语言未公开；电子信息科学与技术（Electronic Information Science and Technology）—授课语言未公开。",
+        "化学与材料科学学院：应用化学（Applied Chemistry）—授课语言未公开；高分子材料与工程（Macro-molecule Materials and Engineering）—授课语言未公开。",
+        "生命科学学院：生物科学（Biological Science）—授课语言未公开；环境工程（Environmental Engineering）—授课语言未公开；食品科学与工程（Food Science and Engineering）—授课语言未公开。",
+        "地理与旅游学院：地理科学（Geographic Science）—授课语言未公开；地理信息科学（Geographic Information Science）—授课语言未公开；旅游管理（Tourism Management）—授课语言未公开。",
+        "计算机科学与技术学院：网络工程（Network Engineering）—授课语言未公开；计算机科学与技术（Computer Science and Technology）—授课语言未公开；电子信息工程（Electronic Information Engineering，指南列在计算机科学与技术学院名下）—授课语言未公开。",
+        "数学与统计学院：数学与应用数学（Mathematics and Applied Mathematics）—授课语言未公开；统计学（Statistics）—授课语言未公开。",
+        "美术学院：绘画（Painting）—授课语言未公开；美术学（Fine Arts）—授课语言未公开。",
+        "音乐学院：舞蹈学（Dancology，指南英文原文如此）—授课语言未公开；音乐学（Musicology）—授课语言未公开。",
+        "体育科学学院：体育教育（Physical Education）—授课语言未公开。",
+        "以上本科专业共31个。完成教学计划课程、通过期末考试和毕业论文答辩的合格学生，颁发毕业证书和学士学位证书；特殊情况下可申请缩短或延长学制。",
+        "非学历汉语语言项目（2026年国际学生招生指南）：汉语学习项目—中文授课。指南一处写学习期限为1年至2年，另一处写一学期至两年，两处口径不一致。课程分基础级（A级）和中级（B级）两个级别，每学期完成一级，入学后按分班测试结果进入相应级别。主要课程包括综合阅读、听力、口语和汉字书写；选修课程包括中国书法、中国画、中国功夫、太极、中国音乐、中国舞蹈等。春季3月入学、秋季9月入学均有学期安排，见申请时间一节。",
+        "硕士、博士国际学生招生专业与项目：2026年国际学生招生指南未列，未公开。"
+      ]
+    },
+    {
+      "t": "四、费用",
+      "p": [
+        "报名费（Enrollment Fee）：500元，不予退还。指南未区分学历项目与语言项目。",
+        "学费：汉语语言学习11,000元/年；本科学历项目文科类13,000元/年，理工、商科类15,000元/年，艺术、体育类18,000元/年。指南未逐专业标注所属收费类别，各专业具体学费类别未公开。只读一学期语言项目的学费金额未公开，指南只公布按年收费标准。",
+        "住宿费：三人间3,000元/人/年；四人间1,500元/人/年。房间为带独立卫生间和淋浴的套间，配单人床、衣柜、书桌、椅子、空调、洗衣机、冰箱和校园网有线接口。住宿押金500元，毕业离校时房间设施完好则退还。只住一学期的住宿费金额未公开。",
+        "其他费用：体检费、居留许可申请费、保险费、教材费按中国政府和学校相关规定收取，具体金额未公开。"
+      ]
+    },
+    {
+      "t": "五、奖学金",
+      "p": [
+        "学校奖学金（University Scholarship）：学校为优秀学生提供一定金额奖学金，具体金额、名额、申请条件和截止日期未公开。",
+        "湖南省“一带一路”项目省级奖学金（Provincial Scholarship of the &quot;One Belt And One Road&quot; Program）：母国属于“一带一路”项目的汉语语言学生可以申请，具体金额、名额、国别名单和截止日期未公开。",
+        "其他奖学金：在校期间通过HSK4级及以上的学生可获得1,000元及以上奖励，具体分级标准和申请办法未公开。",
+        "中国政府奖学金（CSC）：2026年国际学生招生指南未提及，未公开。"
+      ]
+    },
+    {
+      "t": "六、申请资格",
+      "p": [
+        "通用资格：非中国籍公民，18周岁以上，身体健康，持有效护照，愿意遵守中国法律法规和衡阳师范学院规章制度，尊重中国社会文化习俗。年龄上限未公开。",
+        "本科项目资格：具有高中毕业证书，学业成绩良好；学位课程汉语水平须达到新HSK4级180分及以上，未达到者须先修读一学期至两学年预科汉语课程。",
+        "语言项目资格：指南未单列语言项目学历和汉语水平门槛，未公开；通用资格同上。"
+      ]
+    },
+    {
+      "t": "七、申请材料",
+      "p": [
+        "汉语语言学习项目：1.衡阳师范学院申请表；2.护照复印件；3.经公证的学历证明复印件；4.无犯罪记录证明；5.外国人体格检查记录；6.8张护照规格照片（JPEG格式）。",
+        "本科项目：1.衡阳师范学院申请表；2.护照复印件；3.经公证的学历证明复印件；4.高中毕业证书复印件；5.无犯罪记录证明；6.外国人体格检查记录；7.8张护照规格照片（JPEG格式）。",
+        "材料语言、公证要求细节、成绩单、语言成绩证明、经济能力证明是否需要，指南未写，未公开。"
+      ]
+    },
+    {
+      "t": "八、申请流程",
+      "p": [
+        "1.在学校网站获取申请表，或联系衡阳师范学院国际交流处索取申请表。",
+        "2.将申请材料通过邮寄或电子邮件发送至衡阳师范学院国际交流处。",
+        "3.学校审核全部申请材料。",
+        "4.学校通过邮寄向申请人寄送录取通知书和JW202表。",
+        "5.申请人持全部文件到中国驻外使领馆申请X签证。",
+        "6.按录取通知书所载到校日期到校报到。"
+      ]
+    },
+    {
+      "t": "九、联系方式",
+      "p": [
+        "衡阳师范学院国际交流处（International Exchange Office）",
+        "电话：+86 734 8484188",
+        "地址：中国湖南省衡阳市珠晖区衡花路16号衡阳师范学院国际交流处，邮政编码421002",
+        "电子邮箱：2026年国际学生招生指南文字版未公开（指南联系方式处有一张图片，文字提取未显示邮箱）。学校官网2017年国际交流处通知曾列邮箱ieo@hynu.edu.cn、电话8484188，该邮箱现是否仍为国际学生招生邮箱未经官网证实，使用前须核实。"
+      ]
+    },
+    {
+      "t": "十、来源",
+      "links": [
+        {
+          "kind": "参考资料（非官网，未经官网证实）",
+          "label": "衡阳师范学院2026年国际学生招生指南（Hengyang Normal University 2026 Enrollment Guide for International Student），湖南省人民政府英文网站转载，文末标注来源为衡阳师范学院官网；学校官网原文页未找到，未经学校官网原文证实",
+          "url": "http://www.engHunan.gov.cn/hneng/Services/Education/InstitutionsPrograms/202605/t20260522_33988215.html"
+        },
+        {
+          "kind": "招生简章 / 官网来源",
+          "label": "衡阳师范学院本科招生信息网《招生章程》（2026年普通高校本科招生适用，学校基本信息参考）",
+          "url": "http://zs.hynu.cn/zszc.htm"
+        },
+        {
+          "kind": "招生简章 / 官网来源",
+          "label": "衡阳师范学院官网《关于做好2017年国家留学基金资助出国留学地方合作及艺术类项目的申报工作的通知》（国际交流处邮箱参考，2017年）",
+          "url": "http://www.hynu.cn/info/1033/1238.htm"
+        }
+      ]
+    }
+  ]
+},
+hainan: {
+  "name": "海南大学",
+  "city": "海口",
+  "meta": "“双一流”建设高校 · 本科 / 硕士 / 博士 / 语言进修",
+  "intro": "学历项目秋季 9 月入学；中国语言文化进修项目秋季 9 月、春季 3 月均招生。",
+  "srcNote": "来源：海南大学 2027-2028 学年国际学生本科生、研究生、中国语言文化进修项目招生简章及各奖学金项目简章（见「十、来源」）。",
+  "sections": [
+    {
+      "t": "一、学校基本信息",
+      "p": [
+        "海南大学英文名称为Hainan University，简称HNU。学校法定地址为海南省海口市人民大道58号，邮编570228。官网海大简介称：学校是国家“双一流”建设高校，教育部、海南省“部省合建”高校；现有海甸校区、儋州校区、观澜湖校区（含城西教学点）、崖州校区（含保亭教学点）等四个校区，分布在海口、儋州、三亚等地；现有37个学院、17个书院，77个本科招生专业，37个一级学科硕士学位授权点、28个硕士专业学位授权点，16个一级学科博士学位授权点、2个博士专业学位授权点；全日制在校学生50671人（含国际学生498人、港澳台学生60人）。作物学连续两轮入选世界一流学科建设名单。",
+        "国际学生招生由国际教育学院归口，招生层次包括本科、硕士、博士学历项目和中国语言文化进修非学历项目。2027-2028学年本科、研究生、语言项目招生简章均已在官网发布。各简章所列专业对应的校区安排，将根据学校整体发展规划适时调整，后续如有变动以海南大学最新通知为准。"
+      ]
+    },
+    {
+      "t": "二、申请时间",
+      "p": [
+        "学历项目（本科、硕士、博士，2027年秋季9月入学）：",
+        "申请开放日期：未公开。",
+        "申请截止日期：2027年6月30日（本科简章、研究生简章口径一致）。",
+        "入学时间：2027年9月入学，具体入学日期以《录取通知书》为准。报到具体日期：未公开，以录取通知书规定的时间为准。",
+        "语言项目春季3月入学（中国语言文化进修项目）：",
+        "申请开放日期：未公开。",
+        "申请截止日期：2027年12月31日，对应2028年3月入学（2027-2028学年语言项目简章口径）。2027年3月春季入学的申请截止日期在该简章中未公开。",
+        "报到日期：未公开，按录取通知书规定的时间办理入学报到。",
+        "语言项目秋季9月入学（中国语言文化进修项目）：",
+        "申请开放日期：未公开。",
+        "申请截止日期：2027年7月10日，对应2027年9月入学。",
+        "报到日期：未公开，按录取通知书规定的时间办理入学报到。",
+        "奖学金申请截止（详见第五部分）：中国政府奖学金“高水平研究生”项目2027年2月28日；海南省政府国际学生奖学金2027年5月1日；海南省华文教育奖学金（语言进修一年）2027年6月30日。"
+      ]
+    },
+    {
+      "t": "三、招生专业与项目（专业名称＋授课语言）",
+      "p": [
+        "（一）本科项目（2027年9月入学）",
+        "官网《海南大学2027-2028学年国际学生本科生项目招生简章》的本科生招生专业目录以图片表格形式发布，官网文字版未公开逐项专业名单，本汇编不以非官网名单替代，专业名称、授课语言、CSCA考试科目及校区须查简章原表。简章文字部分确认：本科项目分中文授课项目和英文授课项目；汉语言专业本科生毕业前须通过HSK六级。不同报考专业对应的CSCA考试科目要求不同，具体科目查招生专业目录。",
+        "（二）硕士研究生项目（2027年9月入学）",
+        "官网研究生简章的硕士招生专业目录以图片表格发布；下表为官网《海南大学2027-2028学年中国政府奖学金“高水平研究生”项目》文字版硕士招生专业目录（共47个条目），普通自费硕士可报专业是否与此完全一致，简章文字版未公开，须以研究生简章原表为准。",
+        "中文授课：物理、海洋科学、生态学、材料科学与工程、信息与通信工程、大数据技术与工程、网络与信息安全、网络空间安全、土木工程、土木水利、仪器仪表工程、机器人工程、海洋工程、食品加工与安全、食品科学与工程、植物保护、农艺与种业、资源利用与植物保护、林学、水产、企业管理、会计学、国际商务、管理科学与工程、农林经济管理、金融、应用经济学、旅游管理、公共管理学、纪检监察学、哲学、中国语言文学、国际中文教育、英语笔译、英语口译、日语笔译、制药工程、药学。",
+        "英文授课：化学、计算机技术。",
+        "中文、英语授课：生物学、生物技术与工程、生物医学工程、园艺学、作物学（另有南繁学院英语授课条目）、工商管理、法学。",
+        "（三）博士研究生项目（2027年9月入学）",
+        "下表为官网中国政府奖学金“高水平研究生”项目文字版博士招生专业目录（共19个条目），普通自费博士可报专业是否与此完全一致，简章文字版未公开，须以研究生简章原表为准。",
+        "中文授课：光电信息工程、生物与医药、生态学、材料科学与工程、信息与通信工程、网络与信息安全、大数据技术与工程、网络空间安全、土木工程、法学、公共管理学。",
+        "英文授课：生物学、计算机技术、软件工程、水产。",
+        "中文、英语授课：生物医学工程、食品科学与工程、作物学（另有南繁学院英语授课条目）、工商管理。",
+        "（四）语言项目（非学历）",
+        "中国语言文化进修项目：提供6个不同层级的中国语言文化进修课程，授课语言为中文。课程设置表在官网简章中以图片发布，文字版未公开逐项课程，以实际安排为准。完成规定学时课程并考试合格者，颁发结业证书。秋季9月、春季3月均可入学，可读一学期或一学年。"
+      ]
+    },
+    {
+      "t": "四、费用",
+      "p": [
+        "以下为官网收费页口径。2027-2028学年各简章均链接官网《费用标准及支付方式》页：该页文字版公布报名费、保险费、体检费、伙食费，学费表以图片发布，文字版未公开逐项学费数字；学费数字引自海南大学官网英文收费页（en.hainanu.edu.cn，页面未标注年份），与2027-2028学年是否一致未公开，缴费前须向学校确认。",
+        "报名费：400元，提交申请材料的同时缴纳，无论是否录取不予退还。",
+        "学费（官网英文收费页，未标注年份）：语言进修生8,050元/学期、16,100元/学年；本科生人文类18,400元/学年、理工类20,700元/学年；硕士研究生人文类20,700元/学年、理工类23,000元/学年；博士研究生人文类23,000元/学年、理工类25,300元/学年。特殊本科项目73,000元/学年且无奖学金（同页口径，具体项目未公开）。华侨子女优惠：普通学历项目按中国学生学费标准，语言生学费减半（同页口径）。",
+        "校内住宿费：官网现行收费页称宿舍楼收费标准各校区有所差异，具体以对应校区公布标准为准，未公开统一数字。官网英文收费页（未标注年份）列单人间（15号楼）3,200元/人/学期、双人间（16号楼）1,600元/人/学期，寒暑假住宿另计，水电费自理；两页口径不一致，以入学校区当年标准为准。",
+        "教材费：根据实际购买的教材支付。",
+        "保险费：800元/年、400元/学期，国际学生来华学习必须购买保险。",
+        "体检费：官网现行收费页为400元左右；官网英文收费页为500元左右，两页口径不一致。",
+        "校内伙食费：约1,500元/月，仅供参考。"
+      ]
+    },
+    {
+      "t": "五、奖学金",
+      "p": [
+        "（一）中国政府奖学金“高水平研究生”项目（2027-2028学年，B类，海南大学代码10589）：全额奖学金，覆盖学费、住宿费、生活费和综合医疗保险费，生活费具体金额该简章未公开。面向硕士、博士，专业目录见第三部分。申请截止2027年2月28日（北京时间）。硕士申请者年龄不超过35周岁，博士不超过40周岁。预录取通知书通常在3月中旬发放。",
+        "（二）海南省政府国际学生奖学金（2027-2028学年）：面向全日制攻读学士、硕士、博士学位的新生，分全额和部分两类。热区高校联盟招生项目为全额奖学金，覆盖学费、生活费、综合医疗保险费和校内住宿，生活费金额未公开；高校自主招生项目、海南东盟留学生奖学金项目为部分奖学金，覆盖学费、综合医疗保险费和校内住宿。不招收学习本国语言或英语、法语等第三国语言文学类专业的学生。申请截止2027年5月1日，录取通知一般在7月份发送，入学报到一般在8至9月份。",
+        "（三）海南省华文教育奖学金（2027-2028学年）：支持海外华裔学生来海南学习中文一学年，覆盖学费、住宿费、教材费和综合保险费。申请人须为海外华裔，海南籍海外华裔优先，年龄18至60周岁，不得同时享受其他中国政府类奖学金。申请截止2027年6月30日。",
+        "（四）语言项目另可申请中国政府奖学金（国别项目）、国际中文教师奖学金，2027-2028学年具体截止日期在语言项目简章中未公开，按当年各奖学金项目招生简章提交。学历项目简章另提中国政府奖学金、海南省政府奖学金支持，名额有限，符合录取条件而不能获得奖学金的申请人，经本人同意可优先录取为自费生。"
+      ]
+    },
+    {
+      "t": "六、申请资格",
+      "p": [
+        "学历项目通用：持外国有效护照的非中国籍公民，年龄18至45周岁，身心健康，品行端正，对华友好，遵守中国法律和海南大学校规，尊重中华文化和风俗习惯，符合中国出入境条件。",
+        "本科：具有相当于中国的高中毕业学历。中文授课项目HSK四级及以上，汉语言专业毕业前须通过HSK六级；母语或官方语言为非英语者申请英文授课项目，雅思6.0及以上（单科不少于6.0），或托福560分以上、新托福网考78分以上。须在提交申请前参加来华留学本科入学学业水平测试（CSCA），成绩为审核录取必要材料之一。",
+        "硕士：具有相当于中国大学本科学历并获得学士学位。博士：具有相当于中国大学硕士研究生学历并获得硕士学位。语言要求：中文授课专业HSK四级180分及以上，人文学院硕士项目HSK六级180分及以上；英文授课专业雅思6.0及以上（单科不少于6.0），或托福560分及以上、新托福网考78分及以上，母语、官方语言为英语国家学生可免英语水平证明。",
+        "语言项目：年龄18至60周岁，身心健康，品行端正，符合中国出入境条件，遵守中国法律和海南大学校规，尊重中华文化和风俗习惯。学历和汉语基础门槛简章未公开。",
+        "奖学金年龄另有上限，见第五部分。"
+      ]
+    },
+    {
+      "t": "七、申请材料",
+      "p": [
+        "本科项目：1.有效普通护照首页，护照有效期应晚于2028年3月；2.高中毕业证书原件和公证件，在校学生提交预期毕业证明，录取后补交，中英文以外文本附公证翻译件；3.高中阶段全部课程成绩单原件和公证件；4.推荐信两封，至少一封为所在高中任课教师提供，推荐人签字；5.语言水平证明，中文授课提供HSK成绩报告，英文授课提供托福或雅思成绩单；6.《外国人体格检查表》，英文填写，检查结果有效期6个月；7.无犯罪记录证明，通常为提交申请之日前6个月以内；8.资金证明，存款不少于5万元人民币或等额外币；9.已在华学习者提供有效签证或学习类居留证件及《结束学习证明》或《转学证明》，已工作者提交工作证明；10.出生即具外国国籍但父母一方或双方为中国公民者，或原为中国公民后加入外国国籍满4年以上者，提供最近4年境外居住证明和出入中国护照签章页；11.CSCA成绩单，提交入学申请前完成测试。",
+        "研究生项目：1.普通护照首页，护照有效期应晚于2028年3月；2.经公证的最高学历证明和成绩单，在校学生提交预计毕业证明，已就业者另交在职证明；3.语言水平证明，2025年5月及之后获取的证书才有效；4.《外国人体格检查表》，有效期6个月；5.两封副教授或教授签发的推荐信，使用附件模板；6.研究计划书，中文或英文1000至1500字，使用附件模板；7.无犯罪记录证明，通常为提交申请之日前6个月以内；8.已在华其他高校学习者提供有效签证或学习类居留证件及《结束学习证明》或《转学证明》；9.资金证明，存款不少于5万元人民币或等额外币。",
+        "语言项目：1.有效普通护照首页，护照有效期大于1年；2.最高学历毕业证书和成绩单，中文或英文；3.《外国人体格检查表》，有效期6个月；4.无犯罪记录证明，通常为提交申请之日前6个月以内；5.资金证明，一学期存款不少于3万元人民币，一学年不少于5万元人民币；6.已在中国其他高校就读者提供有效签证或学习类居留证件及《结束学习证明》或《转学证明》，已工作者提供工作证明。",
+        "通用说明：材料须真实准确，彩色扫描上传，不接受手机或相机拍摄文件；中文或英文原件或公证件，其他语言附公证翻译件；材料不全将延误受理。"
+      ]
+    },
+    {
+      "t": "八、申请流程",
+      "p": [
+        "1.在海南大学国际学生在线服务系统注册并填写申请信息：<a href=\"https://hainanu.at0086.cn/StuApplication/Login.aspx\" target=\"_blank\" rel=\"noopener\">https://hainanu.at0086.cn/StuApplication/Login.aspx</a>",
+        "2.在截止日期前上传申请材料扫描件并缴纳报名费400元。",
+        "3.学校审核申请材料并报送相关部门审批。",
+        "4.审批通过后，学校发放电子版《录取通知书》和《外国留学人员来华确认表》（JW202）。",
+        "5.持护照、录取通知书、JW202表、外国人体格检查表等材料到中国驻外使（领）馆办理来华学习签证。",
+        "6.持学习签证及上述材料，按录取通知书规定的时间办理入学报到；凭预期毕业证明申请者须在报到注册日之前或当日提交毕业文凭。",
+        "中国政府奖学金“高水平研究生”项目另须先登录中国政府奖学金来华留学管理信息系统（<a href=\"http://www.campuschina.org）填写申请表并提交材料，再登录海南大学国际学生服务平台提交\" target=\"_blank\" rel=\"noopener\">http://www.campuschina.org）填写申请表并提交材料，再登录海南大学国际学生服务平台提交</a>。"
+      ]
+    },
+    {
+      "t": "九、联系方式",
+      "p": [
+        "地址：中国海南省海口市美兰区人民大道58号海南大学国际教育学院国际学生办公室，邮编570228。",
+        "联系人：周老师、高老师、孙老师、王老师（语言项目联系人王老师，海南省政府奖学金联系人孙老师，中国政府奖学金高水平研究生项目联系人周老师）。",
+        "电话：0086-898-66291354、0086-898-66286676。",
+        "邮箱：admission@hainanu.edu.cn",
+        "国际教育学院网址：<a href=\"https://sie.hainanu.edu.cn\" target=\"_blank\" rel=\"noopener\">https://sie.hainanu.edu.cn</a>",
+        "申请系统：<a href=\"https://hainanu.at0086.cn/StuApplication/Login.aspx\" target=\"_blank\" rel=\"noopener\">https://hainanu.at0086.cn/StuApplication/Login.aspx</a>"
+      ]
+    },
+    {
+      "t": "十、来源",
+      "links": [
+        {
+          "kind": "招生简章 / 官网来源",
+          "label": "海南大学2027-2028学年国际学生本科生项目招生简章",
+          "url": "https://sie.hainanu.edu.cn/info/1549/6234.htm"
+        },
+        {
+          "kind": "招生简章 / 官网来源",
+          "label": "海南大学2027-2028学年国际学生研究生项目招生简章",
+          "url": "https://sie.hainanu.edu.cn/info/1549/6244.htm"
+        },
+        {
+          "kind": "招生简章 / 官网来源",
+          "label": "海南大学2027-2028学年中国语言文化进修项目招生简章",
+          "url": "https://sie.hainanu.edu.cn/info/1539/6254.htm"
+        },
+        {
+          "kind": "招生简章 / 官网来源",
+          "label": "海南大学2027-2028学年中国政府奖学金“高水平研究生”项目",
+          "url": "https://sie.hainanu.edu.cn/info/1559/10644.htm"
+        },
+        {
+          "kind": "招生简章 / 官网来源",
+          "label": "海南大学2027-2028学年海南省政府国际学生奖学金项目",
+          "url": "https://sie.hainanu.edu.cn/info/1569/10564.htm"
+        },
+        {
+          "kind": "招生简章 / 官网来源",
+          "label": "Hainan Overseas Chinese Language and Culture Education Scholarship Hainan University 2027-2028 Academic Year（海南省华文教育奖学金）",
+          "url": "https://sie.hainanu.edu.cn/info/1589/10594.htm"
+        },
+        {
+          "kind": "招生简章 / 官网来源",
+          "label": "费用标准及支付方式（官网收费页，简章链接页）",
+          "url": "https://sie.hainanu.edu.cn/info/1459/6414.htm"
+        },
+        {
+          "kind": "招生简章 / 官网来源",
+          "label": "Fees & Payment (RMB)（官网英文收费页，页面未标注年份，学费及住宿数字引自此页）",
+          "url": "https://en.hainanu.edu.cn/Admission/InternationalStudents/ApplicationInformation/Fees___Payment__RMB_.htm"
+        },
+        {
+          "kind": "招生简章 / 官网来源",
+          "label": "海大简介（学校基本信息）",
+          "url": "https://www.hainanu.edu.cn/zjhd/hdjj.htm"
+        }
+      ]
+    }
+  ]
+},
+jiangxiligong: {
+  "name": "江西理工大学",
+  "city": "赣州",
+  "meta": "公办全日制普通高等学校、江西省人民政府与工业和信息化部、教育部共建 · 本科 / 博士 / 短期语言生（另在南昌办学）",
+  "intro": "春季3月、秋季9月均有招生口径；本科英文授课7个专业、博士英文授课冶金工程（官网2024年简章及博士招生页口径），2027年简章官网未公开。",
+  "srcNote": "来源：官网《Admissions for International Students 2024（Bachelor and Short-term language students）》及博士招生页（未标注年份）；2027年、2026年国际学生招生简章官网未找到。费用等非官网转述数字单独标注未经官网证实，报价前须向学校书面确认。",
+  "sections": [
+    {
+      "t": "一、学校基本信息",
+      "p": [
+        "江西理工大学1958年由冶金工业部与江西省人民委员会在赣州原中南钨矿局旧址创建，初名江西冶金学院，1988年发展为南方冶金学院，2004年升格为江西理工大学。2013年成为江西省人民政府、工业和信息化部、教育部共建高校，是国务院批准具有博士、硕士、学士学位完整授予权的教学研究型大学。学校以工学为主，理工结合，管理学、经济学、法学、文学、艺术学、教育学等多学科协调发展，具备接收华侨、港澳台学生及留学生资质。学校在赣州、南昌两地办学，校本部位于赣州；官网学校简介载全日制在校本科生2.7万余人、研究生6000余人，现有70个本科专业（数据截至2026年4月）。国际教育学院2017年5月设立，负责国际学生招生录取与日常管理；学院官网介绍载在校有国际本科生、硕士生、博士生及非学历汉语语言生。注：官网未找到2027年、2026年国际学生招生简章；官网可读的最新带年份国际招生简章为2024年英文版《Admissions for International Students 2024（Bachelor and Short-term language students）》。另有《江西理工大学2025年国际本科生招生办法》非官网转述文本，未经官网证实，相关差异在下文单独标注，不作为官网口径。"
+      ]
+    },
+    {
+      "t": "二、申请时间",
+      "p": [
+        "学历项目（本科，官网2024年英文简章）：春季学期申请不迟于每年12月（具体日期未公开），结果于2月公布；秋季学期申请不迟于每年6月（具体日期未公开），结果于7月公布。申请开放日期未公开。报到日期未公开。",
+        "学历项目（博士，官网博士招生页，未标注年份）：春季学期申请不迟于每年11月20日，结果于12月公布；秋季学期申请不迟于每年6月15日，结果于7月公布。申请开放日期未公开。报到日期未公开。",
+        "学历项目（硕士）：官网硕士国际招生简章未找到，申请开放、截止、报到日期未公开。",
+        "语言项目春季3月：官网2024年简章标题含短期语言生，但正文未单独写语言项目春季申请开放、截止和报到日期，未公开。",
+        "语言项目秋季9月：官网2024年简章未单独写语言项目秋季申请开放、截止和报到日期，未公开。",
+        "非官网转述（未经官网证实）：《江西理工大学2025年国际本科生招生办法》转述文本载春季入学（3月）每年11月20日前报送申请材料、秋季入学（9月）每年6月15日前报送，报到具体时间以入学须知为准。该口径与官网2024年英文简章的12月/6月口径不一致，须向学校确认后再用。"
+      ]
+    },
+    {
+      "t": "三、招生专业与项目（专业名称＋授课语言）",
+      "p": [
+        "本科英文授课（官网2024年英文简章，学制4年）：",
+        "计算机科学与技术（Computer Science and Technology）—英文授课；",
+        "土木工程（Civil Engineering）—英文授课；",
+        "国际经济与贸易（International Economics and Trade）—英文授课；",
+        "矿业工程（Mining Engineering）—英文授课；",
+        "应用化学（Applied Chemistry）—英文授课；",
+        "化学工程与工艺（Chemical Engineering and Technology）—英文授课；",
+        "材料科学与工程（Materials Science and Engineering）—英文授课。",
+        "本科中文授课（官网2024年英文简章）：简章称另提供多学科本科项目，中文授课本科专业见学校本科招生专业介绍页，简章正文未逐行列全中文授课专业名单；其中对外汉语教学（Teaching Chinese to Speakers of Other Language）—中文授课，列在简章专业表中并注明中文授课。",
+        "博士英文授课（官网博士招生页，未标注年份，学制3至5年）：",
+        "冶金工程（Metallurgical Engineering）—英文授课。",
+        "硕士项目：国际教育学院官网介绍称在校有国际硕士生，但官网硕士招生专业名单未找到，专业名称与授课语言未公开。",
+        "语言项目：短期语言生（Short-term language students）—授课语言、课程名称、学制官网2024年简章正文未公开；非学历汉语语言生在校就读情况见国际教育学院介绍，招生专业细目未公开。",
+        "国际中文教师奖学金项目（官网2023年申请指南口径，已过期，仅作历史参考）：汉语国际教育硕士（MTCSOL，2学年）—中文授课相关项目；汉语国际教育本科（BTCSOL，4学年）；一学期研修（5个月，汉语国际教育、中国语言文学、中国历史、中国哲学）；一学年研修（11个月，汉语国际教育；中国语言文学、中国历史、中国哲学；汉语强化培训）。",
+        "非官网转述（未经官网证实）：2025年国际本科生招生办法转述文本载英文授课本科另含人工智能，共8个专业，并称中文授课时所有本科专业均可招收国际学生、语言生为汉语专业。该名单未经官网证实。"
+      ]
+    },
+    {
+      "t": "四、费用",
+      "p": [
+        "官网2024年英文本科及短期语言生简章、官网博士招生页均未公开学费、住宿费、申请费、保险费数字，未公开。",
+        "非官网转述（未经官网证实）：2025年国际本科生招生办法转述文本载留学本科生文科专业14000元/人·年、理工科专业16000元/人·年，国际学生语言生汉语专业10000元/人·年，住宿费2800元/人·年（不含水电费），保险费、体检费、居留许可费按国家规定缴纳（未写金额），申请费未写。以上数字不得作为官网数字引用，报价前须向国际教育学院书面确认。"
+      ]
+    },
+    {
+      "t": "五、奖学金",
+      "p": [
+        "官网2024年英文本科及短期语言生简章、官网博士招生页未公开校内奖学金、江西省政府奖学金或中国政府奖学金金额与申请截止，未公开。",
+        "国际中文教师奖学金（官网2023年申请指南口径，已过期）：由中外语言交流合作中心提供，面向海外中文教师及相关申请者，类型含汉语国际教育硕士、汉语国际教育本科、一学期研修、一学年研修；2023年口径申请截止为2023年5月15日（2023年9月入学）、2023年9月15日（2023年12月入学）、2023年11月15日（2024年3月入学）。现行年份金额、名额和截止官网未公开。",
+        "非官网转述（未经官网证实）：2025年国际本科生招生办法转述文本标题提及校内奖助学金，但正文未列金额和申请办法。"
+      ]
+    },
+    {
+      "t": "六、申请资格",
+      "p": [
+        "本科（官网2024年英文简章）：遵守中国法律和江西理工大学校规；身体健康状况符合教育部相关健康标准；本科申请者须具有高中毕业证书；选择中文授课者须提供HSK五级及以上证书。英文授课英语成绩要求（雅思/托福分数）简章未公开。年龄、国籍细则简章未公开。",
+        "博士（官网博士招生页）：遵守中国法律和江西理工大学校规；身体健康状况符合教育部相关健康标准；博士申请者须已取得硕士学位；选择中文授课者须提供HSK五级及以上证书。英文授课英语成绩要求未公开。",
+        "硕士：官网资格要求未公开。",
+        "语言项目：官网资格要求未公开。",
+        "国际中文教师奖学金（2023年口径，已过期）：非中国公民，友好、无犯罪记录，身心健康、成绩和品行良好，有志于中文教育相关工作，年龄16至35周岁（以2023年9月1日计，在职中文教师放宽至45周岁，本科奖学金申请者一般不超过25周岁）；各类型HSK/HSKK要求见官网指南，如汉语国际教育硕士须HSK五级210分及以上且HSKK中级60分及以上并具有学士学位。"
+      ]
+    },
+    {
+      "t": "七、申请材料",
+      "p": [
+        "本科及短期语言生（官网2024年英文简章，经申请系统提交）：护照复印件；《江西理工大学国际学生入学申请表》；体检证明复印件；高中毕业证书及成绩单；HSK证书复印件（如有）；近期免冠正面二寸半身照片3张；经济担保人护照复印件。申请成功后须与招生办公室确认。",
+        "申请程序页（官网，未标注年份）另列一式三份材料：护照复印件、国际学生入学申请表、体检证明复印件、高中毕业证书及成绩单、HSK证书复印件（如有）、二寸照片3张、经济担保人护照、无犯罪记录证明公证件。",
+        "博士：官网博士招生页未列材料清单，未公开，申请办法指向官网申请程序页。",
+        "硕士、语言项目单独材料清单：未公开。",
+        "国际中文教师奖学金（2023年口径）：护照个人信息页扫描件、HSK和HSKK成绩报告（两年有效期内）、推荐机构负责人推荐信；学位项目另交最高学历证书（或预毕业证明）和正式成绩单；在职中文教师交工作证明和任职机构推荐信；未满18岁交在华监护人签署的证明文件。"
+      ]
+    },
+    {
+      "t": "八、申请流程",
+      "list": [
+        "在申请系统 jxust.at0086.cn/student 提交申请材料。",
+        "申请成功后与招生办公室确认。",
+        "国际教育学院初审材料是否齐全，核查护照、申请表、体检报告和无犯罪记录等个人信息。",
+        "初审后材料送相关学院审查，审查申请者学业成绩是否符合学院要求。",
+        "按录取通知和入学须知办理签证与报到（具体报到日期官网未公开）。"
+      ]
+    },
+    {
+      "t": "九、联系方式",
+      "p": [
+        "江西理工大学国际教育学院",
+        "地址：江西省赣州市客家大道1958号，邮编341000",
+        "电话：+86-797-8312733、+86-797-8312712",
+        "传真：+86-797-8312107",
+        "邮箱：sie@jxust.edu.cn",
+        "注：官网博士招生页地址写作客家大道156号，与本科简章1958号不一致，以国际教育学院现行地址1958号为准并向学校确认。"
+      ]
+    },
+    {
+      "t": "十、来源",
+      "links": [
+        {
+          "kind": "招生简章 / 官网来源",
+          "label": "Admissions for International Students 2024（Bachelor and Short-term language students）（2024年国际学生招生简章，本科及短期语言生）",
+          "url": "https://sie.jxust.edu.cn/eng/ADMISSION/Undergraduate_Program.htm"
+        },
+        {
+          "kind": "招生简章 / 官网来源",
+          "label": "Doctroal Program Admission（博士招生页，官网未标注年份）",
+          "url": "https://hxhg.jxust.edu.cn/info/1073/2668.htm"
+        },
+        {
+          "kind": "招生简章 / 官网来源",
+          "label": "Application Procedures（申请程序，官网未标注年份）",
+          "url": "https://e-gjjyxy.jxust.edu.cn/ADMISSION_/Application_Procedures1.htm"
+        },
+        {
+          "kind": "招生简章 / 官网来源",
+          "label": "International Chinese Language Teachers Scholarship Application Guide（国际中文教师奖学金申请指南，2023年口径）",
+          "url": "https://sie.jxust.edu.cn/eng/CHINESE_LANGUAGE_EDUCATION/International_Chinese_Language_Teachers_Scholars.htm"
+        },
+        {
+          "kind": "招生简章 / 官网来源",
+          "label": "The School of International Education of JXUST（国际教育学院介绍，官网未标注年份）",
+          "url": "https://sie.jxust.edu.cn/eng/info/1002/1115.htm"
+        },
+        {
+          "kind": "招生简章 / 官网来源",
+          "label": "学校简介（官网，数据截至2026年4月）",
+          "url": "https://www.jxust.edu.cn/xxgk/xxjj.htm"
+        },
+        {
+          "kind": "其他参考资料（非官网，未经官网证实）",
+          "label": "江西理工大学2025年国际本科生招生办法（转述文本）",
+          "url": "https://www.botok.com/common/college_news/68b1507c26db3"
+        }
+      ]
+    }
+  ]
+}
+};
+var SCHOOL_ORDER = ["shanghaiyingyong","shanghailigong","henan","chongqingqinggong","jiangxiyingyongkeji","jili","yubei","zhejiang","guizhou","anhui","hengyang","hainan","jiangxiligong"];
+
+/* ================= 工具 ================= */
+var KIND_LABEL = {open:"开放", deadline:"截止", arrive:"报到/开学", submit:"提交"};
+var WEEK = ["周日","周一","周二","周三","周四","周五","周六"];
+
+function parseDate(s){
+  var p = s.split("-");
+  return new Date(Number(p[0]), Number(p[1])-1, Number(p[2]));
+}
+function todayStart(){
+  var n = new Date();
+  return new Date(n.getFullYear(), n.getMonth(), n.getDate());
+}
+function daysUntil(s){
+  return Math.round((parseDate(s) - todayStart()) / 86400000);
+}
+function fmtDate(s){
+  var d = parseDate(s);
+  return d.getFullYear() + " 年 " + (d.getMonth()+1) + " 月 " + d.getDate() + " 日（" + WEEK[d.getDay()] + "）";
+}
+function daysText(days){
+  if (days === 0) return "就是今天";
+  if (days === 1) return "明天";
+  if (days > 1) return "还剩 " + days + " 天";
+  if (days === -1) return "昨天已过";
+  return "已过 " + (-days) + " 天";
+}
+function esc(s){
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+var COOP_TAG = '<span class="coop-tag">非合作，可代申请</span>';
+function coopTag(id){
+  return (SCHOOLS[id] && SCHOOLS[id].coop)
+    ? '<span class="coop-tag is-coop">合作院校</span>' : COOP_TAG;
+}
+function nodeTags(n){
+  var tags = [];
+  tags.push('<span class="tag kind-' + n.kind + '">' + KIND_LABEL[n.kind] + "</span>");
+  tags.push('<span class="tag">' + (n.season === "spring" ? "春季 3 月入学" : "秋季 9 月入学") + "</span>");
+  n.types.forEach(function(t){
+    tags.push('<span class="tag">' + (t === "degree" ? "学历项目" : "语言项目") + "</span>");
+  });
+  if (n.ref) tags.push('<span class="tag">' + esc(n.refLabel || "2026 年参考窗口") + "</span>");
+  return tags.join("");
+}
+
+/* ================= 顶部提醒 ================= */
+function renderReminders(){
+  var list = NODES.filter(function(n){
+    var d = daysUntil(n.date);
+    return d >= 0 && d <= 30;
+  }).sort(function(a,b){ return a.date < b.date ? -1 : 1; });
+
+  document.getElementById("remind-count").textContent =
+    list.length ? "共 " + list.length + " 个节点" : "";
+
+  var box = document.getElementById("remind-list");
+  if (!list.length){
+    var next = NODES.filter(function(n){ return daysUntil(n.date) > 30; })
+                    .sort(function(a,b){ return a.date < b.date ? -1 : 1; })[0];
+    box.innerHTML = '<div class="empty-box">未来 30 天内没有要开放或截止的节点。' +
+      (next ? "<br>下一个节点：" + esc(SCHOOLS[next.school].name) + coopTag(next.school) + " · " + esc(next.proj) +
+              "，" + fmtDate(next.date) + "，" + daysText(daysUntil(next.date)) + "。" : "") +
+      "</div>";
+    return;
+  }
+  box.innerHTML = list.map(function(n){
+    var d = parseDate(n.date), days = daysUntil(n.date);
+    var urgent = days <= 7;
+    return '<button type="button" class="remind-card' + (urgent ? " urgent" : "") +
+      '" data-school="' + n.school + '">' +
+      '<span class="date-block"><span class="d">' + d.getDate() + '</span>' +
+      '<span class="m">' + d.getFullYear() + " 年 " + (d.getMonth()+1) + " 月</span></span>" +
+      '<span class="remind-body">' +
+        '<span class="school">' + esc(SCHOOLS[n.school].name) + "</span>" + coopTag(n.school) + "<br>" +
+        '<span class="proj">' + esc(n.proj) + "</span><br>" +
+        '<span class="days ' + (urgent ? "urgent" : "soon") + '">' +
+          fmtDate(n.date) + " · " + daysText(days) + "</span>" +
+      "</span></button>";
+  }).join("");
+}
+
+/* ================= 节点列表与筛选 ================= */
+var state = {q:"", season:"all", type:"all", showPast:false};
+
+function renderNodes(){
+  var list = NODES.filter(function(n){
+    if (!state.showPast && daysUntil(n.date) < 0) return false;
+    if (state.season !== "all" && n.season !== state.season) return false;
+    if (state.type !== "all" && n.types.indexOf(state.type) === -1) return false;
+    if (state.q && SCHOOLS[n.school].name.indexOf(state.q) === -1 &&
+        SCHOOLS[n.school].city.indexOf(state.q) === -1) return false;
+    return true;
+  }).sort(function(a,b){ return a.date < b.date ? -1 : (a.date > b.date ? 1 : 0); });
+
+  var area = document.getElementById("node-area");
+  if (!list.length){
+    area.innerHTML = '<div class="empty-box" style="margin-top:14px">没有符合条件的节点，换个筛选试试' +
+      (state.showPast ? "。" : "，或打开「显示已过节点」。") + "</div>";
+    return;
+  }
+  var html = "", curMonth = "";
+  list.forEach(function(n){
+    var d = parseDate(n.date);
+    var mk = d.getFullYear() + " 年 " + (d.getMonth()+1) + " 月";
+    if (mk !== curMonth){
+      if (curMonth) html += "</div>";
+      curMonth = mk;
+      html += '<h3 class="month-head">' + mk + '</h3><div class="node-list">';
+    }
+    var days = daysUntil(n.date);
+    var cls = "node" + (days < 0 ? " past" : "") + (days >= 0 && days <= 7 ? " urgent" : "");
+    html += '<button type="button" class="' + cls + '" data-school="' + n.school + '">' +
+      '<span class="node-date"><span class="d">' + d.getDate() + '</span><br>' +
+      '<span class="w">' + (d.getMonth()+1) + " 月 · " + WEEK[d.getDay()] + "</span></span>" +
+      '<span class="node-main"><span class="school">' + esc(SCHOOLS[n.school].name) + "</span>" + coopTag(n.school) + " " +
+      '<span class="proj">' + esc(n.proj) + "</span>" +
+      '<span class="tags">' + nodeTags(n) + "</span></span>" +
+      '<span class="node-days"><b>' + (days >= 0 ? days + " 天" : "已过") + "</b>" +
+      daysText(days) + "</span></button>";
+  });
+  html += "</div>";
+  area.innerHTML = html;
+}
+
+/* ================= 日期未公开节点 ================= */
+function renderUndated(){
+  var list = UNDATED.filter(function(n){
+    if (state.season !== "all" && n.season !== "both" && n.season !== state.season) return false;
+    if (state.type !== "all" && n.types.indexOf(state.type) === -1) return false;
+    if (state.q && SCHOOLS[n.school].name.indexOf(state.q) === -1 &&
+        SCHOOLS[n.school].city.indexOf(state.q) === -1) return false;
+    return true;
+  });
+  var area = document.getElementById("undated-area");
+  if (!list.length){ area.innerHTML = ""; return; }
+  var html = '<h3 class="undated-head">日期未公开 / 只写月份的节点</h3>' +
+    '<p class="undated-note">以下节点简章未写具体日期，不排入上方时间线，原文口径保留如下，点开查看该校详情。</p><div class="node-list">';
+  list.forEach(function(n){
+    var seasonTag = n.season === "spring" ? "春季 3 月入学" : (n.season === "autumn" ? "秋季 9 月入学" : "入学季未公开 / 两季");
+    var tags = '<span class="tag">' + seasonTag + "</span>" + n.types.map(function(t){
+      return '<span class="tag">' + (t === "degree" ? "学历项目" : "语言项目") + "</span>";
+    }).join("");
+    html += '<button type="button" class="node" data-school="' + n.school + '">' +
+      '<span class="node-date"><span class="w undated">日期<br>未公开</span></span>' +
+      '<span class="node-main"><span class="school">' + esc(SCHOOLS[n.school].name) + "</span>" + coopTag(n.school) + " " +
+      '<span class="proj">' + esc(n.text) + "</span>" +
+      '<span class="tags">' + tags + "</span></span></button>";
+  });
+  area.innerHTML = html + "</div>";
+}
+
+/* ================= 学校卡片 ================= */
+function renderSchools(){
+  var grid = document.getElementById("school-grid");
+  var ids = SCHOOL_ORDER.filter(function(id){
+    if (!state.q) return true;
+    return SCHOOLS[id].name.indexOf(state.q) !== -1 || SCHOOLS[id].city.indexOf(state.q) !== -1;
+  });
+  if (!ids.length){
+    grid.innerHTML = '<div class="empty-box">没有找到这所学校。</div>';
+    return;
+  }
+  function card(id){
+    var s = SCHOOLS[id];
+    var next = NODES.filter(function(n){ return n.school === id && daysUntil(n.date) >= 0; })
+                    .sort(function(a,b){ return a.date < b.date ? -1 : 1; })[0];
+    var nextHtml = next
+      ? '<div class="next">最近节点：' + esc(next.proj) + "<br>" + fmtDate(next.date) +
+        "，<b>" + daysText(daysUntil(next.date)) + "</b></div>"
+      : '<div class="next">' + (s.nextNote ? esc(s.nextNote) : (s.coop
+          ? "暂无已公布节点，官网未找到国际学生招生简章，待学校发布。"
+          : "暂无已公布的后续节点，以学校当年通知为准。")) + "</div>";
+    return '<button type="button" class="school-card" data-school="' + id + '">' +
+      '<span class="city">' + esc(s.city) + "</span>" +
+      "<h3>" + esc(s.name) + coopTag(id) + "</h3>" +
+      "<p>" + esc(s.meta) + "</p><p>" + esc(s.intro) + "</p>" +
+      nextHtml +
+      '<div class="src-note">' + esc(s.srcNote || "") + "</div>" +
+      '<div class="more">查看完整信息 →</div></button>';
+  }
+  var groups = [
+    {title:"合作院校", ids: ids.filter(function(id){ return SCHOOLS[id].coop; })},
+    {title:"非合作，可代申请", ids: ids.filter(function(id){ return !SCHOOLS[id].coop; })}
+  ];
+  grid.innerHTML = groups.filter(function(g){ return g.ids.length; }).map(function(g){
+    return '<h3 class="school-group-head">' + g.title +
+      ' <span class="count">' + g.ids.length + ' 所</span></h3>' +
+      '<div class="school-grid">' + g.ids.map(card).join("") + "</div>";
+  }).join("");
+}
+
+/* ================= 学校详情 ================= */
+var lastScroll = 0;
+function scrollToY(y){
+  try { window.scrollTo({top:y, behavior:"instant"}); }
+  catch (e) { window.scrollTo(0, y); }
+}
+function openSchool(id){
+  var s = SCHOOLS[id];
+  if (!s) return;
+  lastScroll = window.scrollY;
+  var html = '<div class="detail-head"><p class="city">' + esc(s.city) + "</p>" +
+    "<h2>" + esc(s.name) + coopTag(id) + "</h2><p>" + esc(s.meta) + "</p>" +
+    (s.srcNote ? '<p class="src-note">' + esc(s.srcNote) + "</p>" : "") + "</div>";
+  s.sections.forEach(function(sec){
+    html += '<div class="detail-sec"><h3>' + esc(sec.t) + "</h3>";
+    if (sec.p) sec.p.forEach(function(p){ html += "<p>" + p + "</p>"; });
+    if (sec.list){
+      html += "<ol>" + sec.list.map(function(li){ return "<li>" + esc(li) + "</li>"; }).join("") + "</ol>";
+    }
+    if (sec.links){
+      html += '<div class="src-links">' + sec.links.map(function(l){
+        return '<a href="' + l.url + '" target="_blank" rel="noopener"><span>' +
+          '<span class="src-kind">' + esc(l.kind) + "</span>" + esc(l.label) +
+          '</span><span class="arrow">↗</span></a>';
+      }).join("") + "</div>";
+    }
+    html += "</div>";
+  });
+  document.getElementById("detail-body").innerHTML = html;
+  document.body.classList.add("detail-open");
+  scrollToY(0);
+}
+function closeSchool(){
+  document.body.classList.remove("detail-open");
+  scrollToY(lastScroll);
+}
+
+/* ================= 事件 ================= */
+document.addEventListener("click", function(e){
+  if (!e.target || !e.target.closest) return;
+  var card = e.target.closest("[data-school]");
+  if (card) openSchool(card.getAttribute("data-school"));
+});
+document.getElementById("back-btn").addEventListener("click", closeSchool);
+document.getElementById("back-btn-2").addEventListener("click", closeSchool);
+
+document.getElementById("search").addEventListener("input", function(e){
+  state.q = e.target.value.trim();
+  renderNodes(); renderUndated(); renderSchools();
+});
+function wireSeg(id, key){
+  var seg = document.getElementById(id);
+  seg.addEventListener("click", function(e){
+    if (!e.target || !e.target.closest) return;
+    var btn = e.target.closest("button[data-val]");
+    if (!btn) return;
+    seg.querySelectorAll("button").forEach(function(b){
+      b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+    });
+    state[key] = btn.getAttribute("data-val");
+    renderNodes(); renderUndated();
+  });
+}
+wireSeg("season-seg", "season");
+wireSeg("type-seg", "type");
+document.getElementById("past-toggle").addEventListener("click", function(e){
+  state.showPast = !state.showPast;
+  e.currentTarget.setAttribute("aria-pressed", state.showPast ? "true" : "false");
+  renderNodes();
+});
+
+/* ================= 初始化 ================= */
+(function init(){
+  var t = todayStart();
+  document.getElementById("today-label").textContent =
+    "今天 " + t.getFullYear() + " 年 " + (t.getMonth()+1) + " 月 " + t.getDate() + " 日（" + WEEK[t.getDay()] + "）";
+  [renderReminders, renderNodes, renderUndated, renderSchools].forEach(function(fn){
+    try { fn(); } catch (e) { /* 单个模块出错不影响其余部分 */ }
+  });
+})();
+</script>
+</body>
+</html>
